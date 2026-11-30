@@ -306,7 +306,7 @@ def s5(pdf):
     txt(ax, X, y - 10,
         "Roof on the bed (the STL already lies that way). PETG or ASA:\n"
         "PLA goes soft at about 55 \u00b0C on hot motors. 0.2 mm layers,\n"
-        "5 walls, 25 % infill, no supports (window bridge 12.8 mm).\n\n"
+        "5 walls, 25 % infill, no supports (window bridge 13.4 mm).\n\n"
         "The 3 M2 slots are on 3 different sides, so the cap only fits\n"
         "one way, and the engraved X / Y always match the sensor.", size=6)
     ax.text(X, y - 46, "Angle scale", fontsize=7.5, weight="bold", va="top")
@@ -360,7 +360,7 @@ def s6(pdf):
         "-  LiPo 602030: wires leave near one corner of the short end.\n"
         "-  USB-C plug rubber at most 12 x 6.5 mm.\n"
         "-  SS12D00G4 switch body about 8.6 x 3.6 x 3.5, lever 4 mm.\n"
-        "-  XIAO BAT pads sit over the window (x 4-15.5, y -4..6).", size=6)
+        "-  XIAO BAT pads sit over the window (x 4.5-16, y -4..6).", size=6)
     save_sheet(pdf, fig)
 
 

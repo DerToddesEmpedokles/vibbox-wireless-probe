@@ -4,7 +4,7 @@
 
 ## Virtual test bench (done)
 
-`cad/verify_v2.py` checks the CAD before anything is printed. Result: **26 checks, 0 fail**. Full report: [`cad/check/report_v2.md`](../cad/check/report_v2.md).
+`cad/verify_v2.py` checks the CAD before anything is printed. Result: **34 checks, 0 fail**. Full report: [`cad/check/report_v2.md`](../cad/check/report_v2.md).
 
 | Group | What is checked |
 |---|---|
@@ -13,13 +13,14 @@
 | Screws | M3 × 16 fully in its nut (tip flush, the battery sits on top), M2 × 12 through its nut, M2 × 6 thread length, bottom flat |
 | Fit | chip on the stud axis, room for the sensor wires, board touches nothing, 4.8 mm of stud thread, gaps to the cap wall |
 | Print | bridges ≤ 20 mm, each part one valid solid |
+| Spare room | battery 1.1 mm (width), 2.0 (length), 2.1 (thickness); XIAO 1.3 / 2.6; switch 2.4 (height); sensor 1.5 per side; USB plug 0.7 per side |
 | Mass | ≈ 67 g aluminium, ≈ 49 g PLA (shaker limit 250 g) |
 
 ![Cut through the middle, PLA base](images/render_v2_section_pla.png)
 
 ## Measure before printing
 
-The model uses datasheet or typical values for these. Measure yours with calipers, change the number in [`cad/probe_v2.py`](../cad/probe_v2.py), and run the scripts again:
+The model uses datasheet or typical values for these. Every one has spare room built in (table above), so you can print without measuring. If a part doesn't fit, measure it with calipers, change the number in [`cad/probe_v2.py`](../cad/probe_v2.py), and run the scripts again:
 
 | What | Value in the model |
 |---|---|
@@ -27,7 +28,7 @@ The model uses datasheet or typical values for these. Measure yours with caliper
 | LiPo 602030 | 20 × 30 × 6, wires leave near one corner of the short end |
 | USB-C plug rubber | at most 12 × 6.5 mm |
 | Slide switch SS12D00G4 | body ≈ 8.6 × 3.6 × 3.5, lever 4 mm |
-| XIAO BAT pads | over the window under the XIAO (x 4 to 15.5, y −4 to 6) |
+| XIAO BAT pads | over the window under the XIAO (x 4.5 to 16, y −4 to 6) |
 
 ```bash
 pip install cadquery ezdxf shapely matplotlib vtk

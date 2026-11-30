@@ -1,6 +1,6 @@
 # Test bench report: VibBox probe v2
 
-**Result: PASS**: 26 checks, 0 fail, 0 warning.
+**Result: PASS**: 34 checks, 0 fail, 0 warning.
 
 
 ## 1 Interference
@@ -16,7 +16,7 @@
 |---|---|---|
 | cap lowers onto the base from 30 mm | PASS | never touches anything |
 | USB-C plug (rubber 12 x 6.5) fully in | PASS | plug clears cap, holder and battery |
-| plug reaches the receptacle | PASS | receptacle mouth 2.2 mm inside the outer wall face; rubber enters the 12.8 x 7.4 window |
+| plug reaches the receptacle | PASS | receptacle mouth 2.2 mm inside the outer wall face; rubber enters the 13.4 x 7.4 window |
 | switch lever sticks out of the notch | PASS | lever tip 1.8 mm proud of the wall |
 
 ## 3 Screws
@@ -38,17 +38,25 @@
 | stud thread room (081A08) | PASS | 4.8 mm of 10-32 under the set screw; the stud's 10-32 end must stick out <= 4.5 mm |
 | holder clear of the cap wall | PASS | gap 0.50 mm (x), 0.50 mm (y) |
 | battery, XIAO (incl. USB port), spacers >= 0.2 mm from the wall | PASS | all clear |
+| spare: battery width (wall to rib) | PASS | 1.1 mm |
+| spare: battery length | PASS | 2.0 mm |
+| spare: battery thickness (to cap roof) | PASS | 2.1 mm |
+| spare: XIAO width (rib to wall) | PASS | 1.3 mm |
+| spare: XIAO height (to cap roof) | PASS | 2.6 mm |
+| spare: switch height (to plate relief) | PASS | 2.4 mm |
+| spare: sensor board, each side in the pocket | PASS | 1.5 mm |
+| spare: USB plug rubber, each side in the window | PASS | 0.7 mm |
 
 ## 5 Print
 
 | Check | Result | Detail |
 |---|---|---|
 | holder: pocket bridge | PASS | plate face down, pocket ceiling bridges 18.8 mm (max 20) |
-| cap: USB window bridge | PASS | roof down, window bridges 12.8 mm |
+| cap: USB window bridge | PASS | roof down, window bridges 13.4 mm |
 | thin rib between battery and XIAO | PASS | 0.8 mm wide (min 0.8 for a 0.4 nozzle) |
 | base_PLA: one valid solid | PASS | 1 solid, 11.85 cm3 |
-| holder: one valid solid | PASS | 1 solid, 3.18 cm3 |
-| cap: one valid solid | PASS | 1 solid, 7.73 cm3 |
+| holder: one valid solid | PASS | 1 solid, 3.10 cm3 |
+| cap: one valid solid | PASS | 1 solid, 7.72 cm3 |
 | spacer: one valid solid | PASS | 1 solid, 0.12 cm3 |
 
 ## 6 Mass
@@ -63,7 +71,7 @@
 
 - base alu: 33.3
 - base PLA: 14.7
-- holder: 3.9
+- holder: 3.8
 - 4 spacers: 0.6
 - cap: 9.8
 - LiPo 602030: 6.5

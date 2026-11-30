@@ -13,7 +13,7 @@
 
 - 0.2 mm layers, no supports. The STLs already lie the right way.
 - **Walls matter more than infill.** With a 0.4 mm nozzle, 4 walls is about 1.6 mm of solid plastic around every hole. Exact percentages don't matter.
-- The holder's pocket ceiling is an 18.8 mm bridge and the cap's USB window a 12.8 mm bridge: both print without supports.
+- The holder's pocket ceiling is an 18.8 mm bridge and the cap's USB window a 13.4 mm bridge: both print without supports.
 - **PLA goes soft at about 55 °C.** For hot motors, print the cap and holder in PETG.
 
 ## Aluminium base (for calibration and real machines)

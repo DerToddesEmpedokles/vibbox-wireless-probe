@@ -49,7 +49,7 @@ POCKET = (-11.7, 11.7, -10.6, 8.2)     # x0, x1, y0, y1
 BAT = (-20.0, 0.0, -15.0, 15.0)        # 602030: 20 x 30 x 6, wire end at -y
 BAT_T = 6.0
 TAPE = 1.1                             # foam tape under the XIAO
-XIAO = (1.0, 18.8, -6.2, 14.8)         # 17.8 x 21, USB-C at +y (mouth 0.2 mm inside the wall)
+XIAO = (1.5, 19.3, -6.2, 14.8)         # 17.8 x 21, USB-C at +y (mouth 0.2 mm inside the wall)
 XIAO_T = 1.2
 USB_W, USB_H, USB_L, USB_OVER = 8.9, 3.2, 7.4, 1.0
 XIAO_Z = PLATE_TOP + TAPE
@@ -57,7 +57,7 @@ USB_ZC = XIAO_Z + XIAO_T + USB_H / 2
 USB_XC = (XIAO[0] + XIAO[1]) / 2
 
 # ---------------- cap ----------------
-WIN_W, WIN_H, WIN_R = 12.8, 7.4, 1.0   # USB-C window (rounded rectangle): plug rubber up to 12 x 6.5
+WIN_W, WIN_H, WIN_R = 13.4, 7.4, 1.0   # USB-C window (rounded rectangle): plug rubber up to 12 x 6.5
 CAP_IN_TOP = round(max(USB_ZC + WIN_H / 2 + 0.45, PLATE_TOP + BAT_T + 1.0), 1)
 CAP_TOP_T = 2.0
 CAP_TOP = CAP_IN_TOP + CAP_TOP_T       # overall height
@@ -76,7 +76,7 @@ CAP_SCREWS = [("-x", 3.0), ("+x", -7.0), ("+y", -10.0)]   # (side, position alon
 
 # ---------------- wire holes in the plate ----------------
 WIRE_HOLE = (3.0, 10.0, -14.0, -9.0)       # sensor + battery wires (free corner, lower right)
-BAT_WIN = (4.0, 15.5, -4.0, 6.0)           # under the XIAO: BAT pads + switch wires
+BAT_WIN = (4.5, 16.0, -4.0, 6.0)           # under the XIAO: BAT pads + switch wires
 
 
 def W0(z=0.0):
@@ -174,6 +174,8 @@ def holder():
     for (x, y) in SP_PTS:
         h = h.cut(W0(PLATE_Z).center(x, y).circle(M3_CLR / 2).extrude(PLATE_T))
         h = h.cut(hexprism(M3_NUT_AF + 0.2, M3_NUT_T + 0.01, x, y, PLATE_TOP - M3_NUT_T, 0))
+    # relief over the switch (underside), so a taller switch body still fits
+    h = h.cut(boxp(16.5, PLATE_L / 2 + 0.1, -5.0, 5.0, PLATE_Z - 0.01, PLATE_Z + 2.0))
     # wire holes
     for (a, b, c, d) in (WIRE_HOLE, BAT_WIN):
         h = h.cut(boxp(a, b, c, d, PLATE_Z - 0.01, PLATE_TOP + 0.01))
@@ -183,8 +185,8 @@ def holder():
         hd = half_dim(side, PLATE_L, PLATE_W)
         h = h.cut(radial_cyl(side, pos, M2_PILOT / 2, hd - M2_DEPTH, hd + 0.1, zc))
     # thin rib between battery and XIAO, stop rib at the far end of the XIAO
-    h = h.union(boxp(0.1, 0.9, -14.0, 14.0, PLATE_TOP, PLATE_TOP + 2.5))
-    h = h.union(boxp(4.0, 16.0, XIAO[2] - 0.9, XIAO[2] - 0.1, PLATE_TOP, PLATE_TOP + TAPE + 1.0))
+    h = h.union(boxp(0.6, 1.4, -14.0, 14.0, PLATE_TOP, PLATE_TOP + 2.5))
+    h = h.union(boxp(4.5, 16.5, XIAO[2] - 0.9, XIAO[2] - 0.1, PLATE_TOP, PLATE_TOP + TAPE + 1.0))
     return h
 
 

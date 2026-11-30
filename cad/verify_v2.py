@@ -137,6 +137,21 @@ bad = [k for k, v in clr.items() if v > 0.02]
 check("4 Fit", "battery, XIAO (incl. USB port), spacers >= 0.2 mm from the wall", not bad,
       "all clear" if not bad else "too close: " + ", ".join(bad))
 
+# spare room for parts that were not measured
+hb = bb(it["holder"]); sw = bb(it["switch"])
+spare = {
+    "battery width (wall to rib)": (0.6 - 0.0) + (BAT[0] - (-LI / 2)),
+    "battery length": WI - (BAT[3] - BAT[2]),
+    "battery thickness (to cap roof)": CAP_IN_TOP - (PLATE_TOP + BAT_T),
+    "XIAO width (rib to wall)": (XIAO[0] - 1.4) + (LI / 2 - XIAO[1]),
+    "XIAO height (to cap roof)": CAP_IN_TOP - (XIAO_Z + XIAO_T + USB_H),
+    "switch height (to plate relief)": (PLATE_Z + 2.0) - (BT + SW_BODY[2]),
+    "sensor board, each side in the pocket": min(POCKET[1] - (BOARD_C[0] + GY_L / 2), (BOARD_C[1] - GY_W / 2) - POCKET[2]),
+    "USB plug rubber, each side in the window": (WIN_W - 12.0) / 2,
+}
+for k, v in spare.items():
+    check("4 Fit", f"spare: {k}", v >= 0.3, f"{v:.1f} mm")
+
 # 5 printability (simple rules)
 check("5 Print", "holder: pocket bridge", (POCKET[3] - POCKET[2]) <= 20.0,
       f"plate face down, pocket ceiling bridges {POCKET[3] - POCKET[2]:.1f} mm (max 20)")

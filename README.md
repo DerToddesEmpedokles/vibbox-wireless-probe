@@ -10,7 +10,7 @@ This repo holds the **probe hardware**: CAD, drawings, printer files, the waterj
   <img src="docs/images/render_v2_exploded.png" width="24%" alt="Exploded view">
 </p>
 
-**Status:** designed and checked in CAD (virtual test bench: 26 checks, 0 fail). Not printed or tested yet.
+**Status:** designed and checked in CAD (virtual test bench: 34 checks, 0 fail). Not printed or tested yet.
 
 ## Key numbers
 
