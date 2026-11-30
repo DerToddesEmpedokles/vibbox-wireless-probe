@@ -55,6 +55,6 @@ Same holes as the aluminium base. The centre has a hex pocket for a **10-32 nut*
 
 ![Sheet 5: cap](images/sheet-5.png)
 
-<p align="center"><img src="images/render_v2_cap_top.png" width="45%" alt="Cap top: X/Y/Z and angle ticks"></p>
+<p align="center"><img src="images/render_v2_cap_top.png" width="45%" alt="Cap top: X/Y/Z, charge sign, switch ON/OFF"></p>
 
-The top carries the **X / Y / Z** triad and **angle ticks every 15°** (long ticks every 45°), engraved 0.5 mm deep. See [axes and mounting](04-axes-mounting-calibration.md).
+The top is engraved 0.5 mm deep with the **X / Y / Z** axes, the name, a **charge sign + USB-C** over the charging port, an **ON / OFF** arrow at the switch (lever toward the USB side = ON) and the one rule people forget: **switch ON to charge**. The long sides are parallel to X, which is how you read the mounting angle. See [axes and mounting](04-axes-mounting-calibration.md).

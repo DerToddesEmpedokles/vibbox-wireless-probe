@@ -225,7 +225,7 @@ def s4(pdf):
     lx = 14
     leader(ax, (ox + s * 6.5, oy + s * -11.5), (lx + 114, oy - s * 18), "wire hole (all wires)")
     leader(ax, (ox + s * 10, oy + s * 1), (lx + 114, oy + s * 2), "window under the XIAO")
-    leader(ax, (ox + s * 16.5, oy + s * 12), (lx + 114, oy + s * 16), "M3 nut recess (x4)")
+    leader(ax, (ox + s * 16.5, oy + s * 12), (lx + 114, oy + s * 16), f"M3 nut recess (x4), {M3_RECESS_AF:.1f} AF, {M3_RECESS_D:.1f} deep")
     leader(ax, (ox + s * 0.5, oy + s * 13), (lx + 114, oy + s * 21), "0.8 mm rib")
     leader(ax, (ox + s * 9, oy + s * (XIAO[2] - 0.5)), (lx + 114, oy - s * 6), "XIAO stop")
     for side, pos in CAP_SCREWS:
@@ -252,9 +252,12 @@ def s4(pdf):
     ax.text(X, 100, "How it is held", fontsize=7.5, weight="bold", va="top")
     txt(ax, X, 94,
         "Each corner: M3 x 16 from below, through base, spacer\n"
-        "and plate, into an M3 nut in the flush recess on top.\n"
+        "and plate, into an M3 nut in the recess on top.\n"
+        "NUT FIRST: drop it into the hex recess (it can't turn there),\n"
+        "then turn the BOLT from below. The bolt ends flush with the\n"
+        "top, so a nut can't be started on it afterwards.\n"
         "Base, spacers and plate are clamped into one stiff block.\n"
-        "The battery sits on top of two flush nuts.", size=6)
+        "The battery and the XIAO sit over the nuts, so nothing may stick up.", size=6)
     save_sheet(pdf, fig)
 
 
@@ -267,7 +270,7 @@ def s5(pdf):
     # top view with engraving
     tx, ty = 75, 150
     D.draw_faces(ax, D.section(c, "xy", CAP_TOP - 0.25), tx, ty, s, fc="#eeeeee", lw=0.5)
-    ax.text(tx, ty - s * W / 2 - 6, "Top: X / Y / Z triad and 15\u00b0 angle ticks, engraved 0.5 deep", fontsize=6.3, ha="center")
+    ax.text(tx, ty - s * W / 2 - 6, "Top: axes, name, charge sign, switch ON / OFF, engraved 0.5 deep", fontsize=6.3, ha="center")
     # view from +y (USB side): x horizontal (seen from +y, +x is to the left)
     vx, vy = 75, 62
     ax.add_patch(Rectangle((vx - s * L / 2, vy), s * L, s * H, fill=False, lw=0.8))
@@ -300,7 +303,7 @@ def s5(pdf):
             ["M2 slot", "-x wall, y = 3", "2.4 x 3.4 (slot = cap sits flat)"],
             ["M2 slot", "+x wall, y = -7", "2.4 x 3.4"],
             ["M2 slot", "+y wall, x = -10", "2.4 x 3.4"],
-            ["engraving", "top", "X Y Z + ticks every 15\u00b0, 0.5 deep"]]
+            ["engraving", "top", "X Y Z, USB-C, ON / OFF, note, 0.5 deep"]]
     y = table(ax, X, 190, rows, [22, 34, 56], size=5.9)
     ax.text(X, y - 4, "Print", fontsize=7.5, weight="bold", va="top")
     txt(ax, X, y - 10,
@@ -309,12 +312,14 @@ def s5(pdf):
         "5 walls, 25 % infill, no supports (window bridge 13.4 mm).\n\n"
         "The 3 M2 slots are on 3 different sides, so the cap only fits\n"
         "one way, and the engraved X / Y always match the sensor.", size=6)
-    ax.text(X, y - 46, "Angle scale", fontsize=7.5, weight="bold", va="top")
+    ax.text(X, y - 46, "Top engraving", fontsize=7.5, weight="bold", va="top")
     txt(ax, X, y - 52,
-        "On a stud the probe stops at a random angle. Read the angle\n"
-        "between the shaft and the X arrow on the ticks (15\u00b0 steps, long\n"
-        "ticks every 45\u00b0) and type it on the page. On a magnet,\n"
-        "turn the probe so X points along the shaft instead (0\u00b0).", size=6)
+        "X / Y / Z arrows = the sensor axes. Lightning + USB-C over the\n"
+        "charging port. Arrow at the switch: lever toward the USB side = ON.\n"
+        "\"switch ON to charge\": the switch also cuts the charging path.\n"
+        "Angle on a stud: the long sides are parallel to X. Read the angle\n"
+        "between the shaft and a long side (protractor or phone angle app)\n"
+        "and type it on the page. On a magnet, turn X along the shaft (0\u00b0).", size=6)
     save_sheet(pdf, fig)
 
 
@@ -329,6 +334,8 @@ def s6(pdf):
     y = table(ax, X, 188, rows, [26, 36, 44], size=6.2)
     txt(ax, X, y - 2,
         "Battery red -> switch (on the base) -> XIAO BAT+.  Battery black -> BAT-.\n"
+        "Switch: middle pin + the outer pin on the USB side, so lever toward USB = ON.\n"
+        "  Check with the battery only: ON = the XIAO runs. If not, use the other outer pin.\n"
         "Switch wires come up through the window under the XIAO (BAT pads face down into it).\n"
         "Never to 5V or 3V3. Check the + and - marks on the pads.\n"
         "28-30 AWG silicone wire, about 6 cm. A dab of epoxy on every joint.\n"
@@ -344,14 +351,15 @@ def s6(pdf):
         "4.  Switch: solder 2 wires, shorten the pins. Epoxy it on the base at +x,\n"
         "     lever pointing out (sheet 7 outline).\n"
         "5.  Sensor wires up through the wire hole, switch wires up through the XIAO window.\n"
-        "     4 spacers, holder on top, 4 x M3 x 16 from below into nuts in the recesses.\n"
+        "     4 spacers, holder on top, an M3 nut in each recess FIRST, then\n"
+        "     4 x M3 x 16 from below. Turn the bolt, the nut stays still.\n"
         "6.  Battery on foam tape, left half, wire end toward -y. Red to the switch wire.\n"
         "7.  XIAO: solder the sensor wires and BAT+ / BAT-. Foam tape, push it against the\n"
         "     stop, USB-C at the +y wall.\n"
         "8.  Flash vibbox_probe_xiao_c6. Test with the station web test BEFORE closing.\n"
         "9.  Cap on (notch over the lever), 3 x M2 x 6 from the sides.\n"
         "10. Calibrate: Z on the shaker, X and Y by the gravity flip (up / down).\n"
-        "11. On a machine: note the angle of X to the shaft on the cap ticks.", size=6.2)
+        "11. On a machine: note the angle between the shaft and the long side (= X).", size=6.2)
     ax.add_patch(FancyBboxPatch((X2, 40), 132, 40, boxstyle="round,pad=0.5", fc="#fff4e5", ec="#d08000", lw=0.6))
     txt(ax, X2 + 2, 78.5,
         "Measure before printing (values from datasheets or the repo):\n"

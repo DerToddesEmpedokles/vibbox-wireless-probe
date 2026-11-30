@@ -38,6 +38,7 @@ SP_PTS = [(sx * 16.5, sy * 12.0) for sx in (-1, 1) for sy in (-1, 1)]
 SP_D, SP_H = 7.0, 4.0
 M3_CLR, M3_CSK = 3.4, 6.5
 M3_NUT_AF, M3_NUT_T = 5.5, 2.4
+M3_RECESS_AF, M3_RECESS_D = M3_NUT_AF + 0.3, M3_NUT_T + 0.2   # nut drops in by hand, sits 0.2 below the top
 PLATE_Z = BT + SP_H                    # 12
 PLATE_T = 4.0
 PLATE_TOP = PLATE_Z + PLATE_T          # 16
@@ -173,7 +174,7 @@ def holder():
     # through-bolt holes + flush M3 nut recesses on top
     for (x, y) in SP_PTS:
         h = h.cut(W0(PLATE_Z).center(x, y).circle(M3_CLR / 2).extrude(PLATE_T))
-        h = h.cut(hexprism(M3_NUT_AF + 0.2, M3_NUT_T + 0.01, x, y, PLATE_TOP - M3_NUT_T, 0))
+        h = h.cut(hexprism(M3_RECESS_AF, M3_RECESS_D + 0.01, x, y, PLATE_TOP - M3_RECESS_D, 0))
     # relief over the switch (underside), so a taller switch body still fits
     h = h.cut(boxp(16.5, PLATE_L / 2 + 0.1, -5.0, 5.0, PLATE_Z - 0.01, PLATE_Z + 2.0))
     # wire holes
@@ -209,43 +210,55 @@ def cap():
     return c
 
 
-def engraving():
-    z = CAP_TOP - ENGR
-    e = None
+TRIAD_O = (-12.0, -3.0)     # where the X / Y arrows start (top view)
 
-    def add(s):
-        nonlocal e
+
+def engr_text(txt, size, x, y):
+    return W0(CAP_TOP - ENGR).center(x, y).text(txt, size, ENGR + 0.1, combine=False, kind="bold",
+                                                   halign="center", valign="center")
+
+
+def engraving_items():
+    """Top engraving, 0.5 deep: list of (name, solid). Names are used by the layout check."""
+    z = CAP_TOP - ENGR
+    h = ENGR + 0.1
+    it = []
+    # axis triad: X along +x, Y along +y, Z = circle with dot (out of the top)
+    ox, oy = TRIAD_O
+    tri = boxp(ox + 2.4, ox + 8.0, oy - 0.5, oy + 0.5, z, CAP_TOP + 0.1)
+    tri = tri.union(W0(z).polyline([(ox + 8.0, oy - 1.9), (ox + 11.0, oy), (ox + 8.0, oy + 1.9)]).close().extrude(h))
+    tri = tri.union(boxp(ox - 0.5, ox + 0.5, oy + 2.4, oy + 8.0, z, CAP_TOP + 0.1))
+    tri = tri.union(W0(z).polyline([(ox - 1.9, oy + 8.0), (ox, oy + 11.0), (ox + 1.9, oy + 8.0)]).close().extrude(h))
+    tri = tri.union(W0(z).center(ox, oy).circle(2.0).circle(1.4).extrude(h))
+    tri = tri.union(W0(z).center(ox, oy).circle(0.6).extrude(h))
+    it.append(("triad", tri))
+    it.append(("X", engr_text("X", 3.4, ox + 9.6, oy + 3.7)))
+    it.append(("Y", engr_text("Y", 3.4, ox + 3.7, oy + 9.6)))
+    it.append(("Z", engr_text("Z", 3.4, ox - 3.7, oy - 3.7)))
+    # name
+    it.append(("name", engr_text("VibBox", 3.6, -12.0, 13.6)))
+    # charging: lightning sign + USB-C, right above the USB-C window (+y wall)
+    bx, by = USB_XC - 6.6, 13.6
+    bolt = [(bx + 0.5, by + 2.6), (bx - 1.5, by - 0.3), (bx - 0.1, by - 0.3), (bx - 0.5, by - 2.6),
+            (bx + 1.5, by + 0.5), (bx + 0.1, by + 0.5)]
+    it.append(("bolt", W0(z).polyline(bolt).close().extrude(h)))
+    it.append(("USB-C", engr_text("USB-C", 3.4, USB_XC + 1.4, by)))
+    # switch (+x wall): lever toward the USB side = ON
+    sx = 17.6
+    arr = boxp(sx - 0.35, sx + 0.35, -3.2, 2.2, z, CAP_TOP + 0.1)
+    arr = arr.union(W0(z).polyline([(sx - 1.5, 2.2), (sx, 4.2), (sx + 1.5, 2.2)]).close().extrude(h))
+    it.append(("switch arrow", arr))
+    it.append(("ON", engr_text("ON", 3.2, sx, 6.6)))
+    it.append(("OFF", engr_text("OFF", 3.2, sx, -6.2)))
+    # the one rule people forget
+    it.append(("note", engr_text("switch ON to charge", 3.0, -1.0, -13.6)))
+    return it
+
+
+def engraving():
+    e = None
+    for _, s in engraving_items():
         e = s if e is None else e.union(s)
-    # axis triad: X along +x, Y along +y, Z = circle with dot
-    ox, oy = -1.0, -1.0
-    add(boxp(ox + 2.4, ox + 8.0, oy - 0.5, oy + 0.5, z, CAP_TOP + 0.1))
-    add(W0(z).polyline([(ox + 8.0, oy - 1.9), (ox + 11.0, oy), (ox + 8.0, oy + 1.9)]).close().extrude(ENGR + 0.1))
-    add(boxp(ox - 0.5, ox + 0.5, oy + 2.4, oy + 8.0, z, CAP_TOP + 0.1))
-    add(W0(z).polyline([(ox - 1.9, oy + 8.0), (ox, oy + 11.0), (ox + 1.9, oy + 8.0)]).close().extrude(ENGR + 0.1))
-    add(W0(z).center(ox, oy).circle(2.0).circle(1.4).extrude(ENGR + 0.1))
-    add(W0(z).center(ox, oy).circle(0.6).extrude(ENGR + 0.1))
-    add(W0(z).center(ox + 9.5, oy + 3.6).text("X", 3.2, ENGR + 0.1, combine=False, halign="center", valign="center"))
-    add(W0(z).center(ox + 3.6, oy + 9.5).text("Y", 3.2, ENGR + 0.1, combine=False, halign="center", valign="center"))
-    add(W0(z).center(ox - 3.6, oy - 3.6).text("Z", 3.0, ENGR + 0.1, combine=False, halign="center", valign="center"))
-    # angle scale: ticks every 15 deg on a ring around the triad origin
-    r0 = 13.6
-    for a in range(0, 360, 15):
-        long_ = (a % 45 == 0)
-        r1 = r0 + (2.4 if long_ else 1.3)
-        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
-        x1, y1 = ox + r0 * ca, oy + r0 * sa
-        x2, y2 = ox + r1 * ca, oy + r1 * sa
-        nx, ny = -sa * 0.3, ca * 0.3
-        pts = [(x1 + nx, y1 + ny), (x2 + nx, y2 + ny), (x2 - nx, y2 - ny), (x1 - nx, y1 - ny)]
-        # keep ticks inside the top face
-        if abs(x2) < L / 2 - 1.2 and abs(y2) < W / 2 - 1.2:
-            add(W0(z).polyline(pts).close().extrude(ENGR + 0.1))
-    for a, lab in ((180, "180"), (270, "270")):
-        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
-        rr = r0 - 2.6
-        add(W0(z).center(ox + rr * ca, oy + rr * sa).text(lab, 2.4, ENGR + 0.1, combine=False,
-                                                           halign="center", valign="center"))
-    add(W0(z).center(USB_XC, W / 2 - 3.0).text("USB", 2.6, ENGR + 0.1, combine=False, halign="center", valign="center"))
     return e
 
 
@@ -312,7 +325,7 @@ def m3_screws():
 
 
 def m3_nuts():
-    return [hexprism(M3_NUT_AF, M3_NUT_T, x, y, PLATE_TOP - M3_NUT_T, 0).cut(W0(0).center(x, y).circle(1.5).extrude(30))
+    return [hexprism(M3_NUT_AF, M3_NUT_T, x, y, PLATE_TOP - M3_RECESS_D, 0).cut(W0(0).center(x, y).circle(1.5).extrude(30))
             for (x, y) in SP_PTS]
 
 

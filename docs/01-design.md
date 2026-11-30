@@ -18,7 +18,7 @@ The first version was round (Ø42). The battery and the XIAO are rectangles, so 
 | Heavy parts | high up | low, near the base |
 | Rocking and swaying | more | less: stiffer, higher resonance |
 | Steady on a magnet | ok | better (lower, wider) |
-| Lining up with the shaft | needs the angle scale | the flat sides help |
+| Lining up with the shaft | needs an angle scale | the long sides are parallel to X |
 
 ## Aluminium base
 
@@ -47,6 +47,12 @@ Every part has its own natural frequencies. If one sits inside the measuring ban
 | Probe on a magnet | lower: PCB quotes about 3–4 kHz for a typical stud-mounted accelerometer on a magnet | tap-test it |
 
 These are **hand estimates**, not measurements. The [tap test](05-testing.md) gives the real numbers. Shorter legs help because a leg bending sideways gets stiffer with 1/length³ (13.5 → 4 mm is about 38 × stiffer), not because of the leg's mass.
+
+## Heat: no vents
+
+The electronics make about 0.3–0.5 W (radio always on, plus charging). A box this size gets only a few °C warmer from that (hand estimate). Vents would let dust and oil in, so there are none.
+
+The real heat comes from outside: a hot motor and the sun. PLA goes soft at about 55 °C, PETG at about 75 °C, ASA at about 95 °C, so print the cap and holder in **PETG or ASA** for machines. LiPo cells should only be **charged between 0 and 45 °C**: take the probe off a hot machine before charging.
 
 ## Compared with condition-monitoring-vibrometer
 

@@ -28,7 +28,7 @@ Different faults shake the machine in different directions: misalignment mostly 
 
 **So, when mounting:**
 1. Point the cap's X arrow along the shaft (easy on a magnet). Then X = axial, Y = horizontal, Z = vertical, with nothing to work out.
-2. If it can't point that way (a stud stopped at a random angle), read the angle between the shaft and X on the cap ticks and type it on the page. The software turns X and Y back:
+2. If it can't point that way (a stud stopped at a random angle), measure the angle between the shaft and a **long side** of the box (the long sides are parallel to X) with a protractor or a phone angle app, and type it on the page. The software turns X and Y back:
    axial = X·cos θ + Y·sin θ, radial = −X·sin θ + Y·cos θ.
    Reading θ to within ±5° moves less than 1 % of the level onto the wrong axis.
 3. If it's mounted on the **side** of the motor, Z is horizontal. Pick "side" on the page and the software uses gravity to find which way is up.

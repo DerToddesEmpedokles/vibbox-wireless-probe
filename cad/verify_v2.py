@@ -98,10 +98,16 @@ lb = bb(lv)
 check("2 Paths", "switch lever sticks out of the notch", lb.xmax > L / 2 + 0.8, f"lever tip {lb.xmax - L / 2:.1f} mm proud of the wall")
 
 # 3 screws
-nut_top = PLATE_TOP
+nut_bot = PLATE_TOP - M3_RECESS_D
+nut_top = nut_bot + M3_NUT_T
 tip = 16.0
-check("3 Screws", "M3 x 16 (4x): full nut engagement", tip >= nut_top - 0.05 and tip <= PLATE_TOP + 0.05,
-      f"tip z={tip:.1f}, nut z={PLATE_TOP - M3_NUT_T:.1f}..{PLATE_TOP:.1f} (engages {M3_NUT_T} mm, tip flush, battery sits on top)")
+check("3 Screws", "M3 x 16 (4x): full nut engagement, nothing sticks up", tip >= nut_top and tip <= PLATE_TOP + 0.05,
+      f"tip z={tip:.1f}, nut z={nut_bot:.1f}..{nut_top:.1f}, plate top z={PLATE_TOP:.1f} (nut sits {PLATE_TOP - nut_top:.1f} below the top)")
+tip_proud = tip - 0.5
+check("3 Screws", "M3: still >= 75 % engaged if the head stays 0.5 proud", (tip_proud - nut_bot) / M3_NUT_T >= 0.75,
+      f"{(tip_proud - nut_bot) / M3_NUT_T * 100:.0f} % of the nut height")
+check("5 Print", "M3 nut drops into its recess by hand", M3_RECESS_AF - M3_NUT_AF >= 0.3 - 1e-6,
+      f"recess {M3_RECESS_AF:.1f} AF for a {M3_NUT_AF} AF nut; floor under the nut {PLATE_T - M3_RECESS_D:.1f} mm")
 m25_tip = 12.0
 m25_nut_top = BT + EPOXY + GY_T + M25_NUT_T
 check("3 Screws", "M2 x 12 (2x): through the nut", m25_tip >= m25_nut_top,

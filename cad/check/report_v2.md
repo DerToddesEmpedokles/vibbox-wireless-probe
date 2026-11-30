@@ -1,6 +1,6 @@
 # Test bench report: VibBox probe v2
 
-**Result: PASS**: 34 checks, 0 fail, 0 warning.
+**Result: PASS**: 36 checks, 0 fail, 0 warning.
 
 
 ## 1 Interference
@@ -23,7 +23,19 @@
 
 | Check | Result | Detail |
 |---|---|---|
-| M3 x 16 (4x): full nut engagement | PASS | tip z=16.0, nut z=13.6..16.0 (engages 2.4 mm, tip flush, battery sits on top) |
+| M3 x 16 (4x): full nut engagement, nothing sticks up | PASS | tip z=16.0, nut z=13.4..15.8, plate top z=16.0 (nut sits 0.2 below the top) |
+| M3: still >= 75 % engaged if the head stays 0.5 proud | PASS | 87 % of the nut height |
+
+## 5 Print
+
+| Check | Result | Detail |
+|---|---|---|
+| M3 nut drops into its recess by hand | PASS | recess 5.8 AF for a 5.5 AF nut; floor under the nut 1.4 mm |
+
+## 3 Screws
+
+| Check | Result | Detail |
+|---|---|---|
 | M2 x 12 (2x): through the nut | PASS | tip z=12.0, nut top z=11.3; tip under the pocket ceiling z=14.5 |
 | M2 x 6 (3x): thread in the plate | PASS | wall 2.0 + gap 0.5, so 3.5 mm in a 7 mm pilot |
 | bottom stays flat | PASS | all heads countersunk from below, flush |
@@ -55,15 +67,15 @@
 | cap: USB window bridge | PASS | roof down, window bridges 13.4 mm |
 | thin rib between battery and XIAO | PASS | 0.8 mm wide (min 0.8 for a 0.4 nozzle) |
 | base_PLA: one valid solid | PASS | 1 solid, 11.85 cm3 |
-| holder: one valid solid | PASS | 1 solid, 3.10 cm3 |
-| cap: one valid solid | PASS | 1 solid, 7.72 cm3 |
+| holder: one valid solid | PASS | 1 solid, 3.07 cm3 |
+| cap: one valid solid | PASS | 1 solid, 7.69 cm3 |
 | spacer: one valid solid | PASS | 1 solid, 0.12 cm3 |
 
 ## 6 Mass
 
 | Check | Result | Detail |
 |---|---|---|
-| aluminium base, all parts | PASS | 67 g (shaker 699B02 max 250 g) |
+| aluminium base, all parts | PASS | 66 g (shaker 699B02 max 250 g) |
 | PLA base, all parts | PASS | 49 g |
 | overall size | PASS | 45 x 36 x 26.1 mm |
 
