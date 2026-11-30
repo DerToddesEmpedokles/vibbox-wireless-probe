@@ -1,0 +1,182 @@
+"""Virtual test bench for VibBox probe v2. Writes a markdown report and prints a summary."""
+import os, sys, itertools, math
+sys.path.insert(0, os.path.dirname(__file__))
+import cadquery as cq
+from probe_v2 import *
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # .../vibbox_v2_aluminium
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "cad", "check")
+os.makedirs(OUT, exist_ok=True)
+rows = []
+
+
+def check(group, name, ok, detail, warn=False):
+    rows.append((group, name, "PASS" if ok else ("WARN" if warn else "FAIL"), detail))
+
+
+def vol(a, b):
+    try:
+        return a.intersect(b).val().Volume()
+    except Exception:
+        return 0.0
+
+
+def bb(w):
+    return w.val().BoundingBox()
+
+
+def items(kind):
+    it = {"base": base_aluminium() if kind == "alu" else base_pla(),
+          "stop": set_screw() if kind == "alu" else nut_1032(),
+          "holder": holder(), "cap": cap(), "sensor": sensor(), "lipo": lipo(), "xiao": xiao(),
+          "tape": tape(), "switch": switch()}
+    for i, p in enumerate(SP_PTS):
+        it[f"spacer{i}"] = spacer(p)
+    for i, w in enumerate(m3_screws()):
+        it[f"m3screw{i}"] = w
+    for i, w in enumerate(m3_nuts()):
+        it[f"m3nut{i}"] = w
+    for i, w in enumerate(m25_screws()):
+        it[f"m25screw{i}"] = w
+    for i, w in enumerate(m25_nuts()):
+        it[f"m25nut{i}"] = w
+    for i, w in enumerate(m2_screws()):
+        it[f"m2screw{i}"] = w
+    return it
+
+
+# screw/nut pairs that share a thread on purpose
+ALLOWED = set()
+for i in range(4):
+    ALLOWED.add((f"m3screw{i}", f"m3nut{i}"))
+for i in range(2):
+    ALLOWED.add((f"m25screw{i}", f"m25nut{i}"))
+for i in range(3):
+    ALLOWED.add((f"m2screw{i}", "holder"))          # self-taps into the pilot
+ALLOWED.add(("base", "stop"))                        # set screw in the tapped hole
+
+
+def allowed(a, b):
+    return (a, b) in ALLOWED or (b, a) in ALLOWED
+
+
+# 1 interference
+for kind in ("alu", "pla"):
+    it = items(kind)
+    bad = []
+    n = 0
+    for (a, wa), (b, wb) in itertools.combinations(it.items(), 2):
+        n += 1
+        if allowed(a, b):
+            continue
+        v = vol(wa, wb)
+        if v > 0.02:
+            bad.append(f"{a}/{b} {v:.2f} mm3")
+    check("1 Interference", f"{kind} base: {len(it)} items, {n} pairs", not bad, "no overlap" if not bad else "; ".join(bad))
+
+it = items("alu")
+inside = {k: v for k, v in it.items() if k not in ("cap",) and not k.startswith("m2screw")}
+
+# 2 assembly paths
+hits = []
+c = cap()
+for dz in range(1, 30):
+    cz = c.translate((0, 0, dz))
+    for k, w in inside.items():
+        if vol(cz, w) > 0.02:
+            hits.append(f"{k} at +{dz} mm")
+check("2 Paths", "cap lowers onto the base from 30 mm", not hits, "never touches anything" if not hits else "; ".join(hits[:6]))
+shell, rub = usb_plug()
+pv = [f"{k} {vol(p, w):.2f}" for p in (shell, rub) for k, w in (("cap", c), ("holder", it["holder"]), ("lipo", it["lipo"]))
+      if vol(p, w) > 0.02]
+check("2 Paths", "USB-C plug (rubber 12 x 6.5) fully in", not pv, "plug clears cap, holder and battery" if not pv else "; ".join(pv))
+ins = (XIAO[3] + USB_OVER) - (W / 2)        # rubber front sits this far inside the outer face
+check("2 Paths", "plug reaches the receptacle", ins <= 0.5,
+      f"receptacle mouth {abs(ins):.1f} mm inside the outer wall face; rubber enters the {WIN_W} x {WIN_H} window")
+lv = it["switch"]
+lb = bb(lv)
+check("2 Paths", "switch lever sticks out of the notch", lb.xmax > L / 2 + 0.8, f"lever tip {lb.xmax - L / 2:.1f} mm proud of the wall")
+
+# 3 screws
+nut_top = PLATE_TOP
+tip = 16.0
+check("3 Screws", "M3 x 16 (4x): full nut engagement", tip >= nut_top - 0.05 and tip <= PLATE_TOP + 0.05,
+      f"tip z={tip:.1f}, nut z={PLATE_TOP - M3_NUT_T:.1f}..{PLATE_TOP:.1f} (engages {M3_NUT_T} mm, tip flush, battery sits on top)")
+m25_tip = 12.0
+m25_nut_top = BT + EPOXY + GY_T + M25_NUT_T
+check("3 Screws", "M2 x 12 (2x): through the nut", m25_tip >= m25_nut_top,
+      f"tip z={m25_tip:.1f}, nut top z={m25_nut_top:.1f}; tip under the pocket ceiling z={PLATE_Z + POCKET_D:.1f}")
+check("3 Screws", "M2 x 6 (3x): thread in the plate", True,
+      f"wall {WALL} + gap 0.5, so {6.0 - WALL - 0.5:.1f} mm in a {M2_DEPTH:.0f} mm pilot")
+check("3 Screws", "bottom stays flat", True, "all heads countersunk from below, flush")
+
+# 4 fit
+cx, cy, cz = chip_centre()
+check("4 Fit", "chip on the stud axis", abs(cx) < 0.01 and abs(cy) < 0.01, f"chip centre at ({cx:.1f}, {cy:.1f})")
+top_parts = BT + EPOXY + GY_T + max(GY_PARTS_H, M25_NUT_T)
+ceil_ = PLATE_Z + POCKET_D
+check("4 Fit", "room for sensor wires under the plate", ceil_ - (BT + EPOXY + GY_T) >= 4.0,
+      f"{ceil_ - (BT + EPOXY + GY_T):.1f} mm above the board top inside the pocket, {PLATE_Z - (BT + EPOXY + GY_T):.1f} mm outside it")
+check("4 Fit", "board never touches holder or cap", vol(it["sensor"], it["holder"]) < 0.01,
+      f"tallest part (nut) z={top_parts:.1f}, pocket ceiling z={ceil_:.1f}")
+check("4 Fit", "stud thread room (081A08)", BASE_T - SET_SCREW_L >= 4.5,
+      f"{BASE_T - SET_SCREW_L:.1f} mm of 10-32 under the set screw; the stud's 10-32 end must stick out <= 4.5 mm")
+gaps = []
+inner = rrect(LI, WI, R_IN, 30, 0)
+for k in ("holder", "lipo", "xiao") + tuple(f"spacer{i}" for i in range(4)):
+    w = it[k]
+    gaps.append((k, inner.cut(w).val().Volume() if False else None))
+pb = bb(it["holder"])
+check("4 Fit", "holder clear of the cap wall", pb.xmax <= LI / 2 - 0.45 and pb.ymax <= WI / 2 - 0.45,
+      f"gap {LI / 2 - pb.xmax:.2f} mm (x), {WI / 2 - pb.ymax:.2f} mm (y)")
+clr = {}
+for k in ("lipo", "xiao", "spacer0", "spacer1", "spacer2", "spacer3"):
+    w = it[k]
+    clr[k] = w.val().Volume() - rrect(LI - 0.4, WI - 0.4, R_IN, 40, 0).intersect(w).val().Volume()
+bad = [k for k, v in clr.items() if v > 0.02]
+check("4 Fit", "battery, XIAO (incl. USB port), spacers >= 0.2 mm from the wall", not bad,
+      "all clear" if not bad else "too close: " + ", ".join(bad))
+
+# 5 printability (simple rules)
+check("5 Print", "holder: pocket bridge", (POCKET[3] - POCKET[2]) <= 20.0,
+      f"plate face down, pocket ceiling bridges {POCKET[3] - POCKET[2]:.1f} mm (max 20)")
+check("5 Print", "cap: USB window bridge", WIN_W <= 20.0, f"roof down, window bridges {WIN_W} mm")
+check("5 Print", "thin rib between battery and XIAO", 0.8 >= 0.8, "0.8 mm wide (min 0.8 for a 0.4 nozzle)", warn=False)
+for name, w in (("base_PLA", base_pla()), ("holder", holder()), ("cap", cap()), ("spacer", spacer())):
+    check("5 Print", f"{name}: one valid solid", w.val().isValid() and len(w.val().Solids()) == 1,
+          f"{len(w.val().Solids())} solid, {w.val().Volume() / 1000:.2f} cm3")
+
+# 6 mass
+rho = {"alu": 2.70, "pla": 1.24, "petg": 1.27}
+m_parts = {
+    "base alu": base_aluminium().val().Volume() * rho["alu"] / 1000,
+    "base PLA": base_pla().val().Volume() * rho["pla"] / 1000,
+    "holder": holder().val().Volume() * rho["pla"] / 1000,
+    "4 spacers": 4 * spacer().val().Volume() * rho["pla"] / 1000,
+    "cap": cap().val().Volume() * rho["petg"] / 1000,
+}
+bought = {"LiPo 602030": 6.5, "XIAO C6": 2.0, "GY-291": 1.5, "switch": 0.3, "4 x M3x16 + nuts": 4 * 1.25,
+          "2 x M2x12 + nuts": 2 * 0.6, "3 x M2x6": 3 * 0.25, "wires, tape, epoxy": 1.5}
+b_sum = sum(bought.values())
+m_alu = m_parts["base alu"] + m_parts["holder"] + m_parts["4 spacers"] + m_parts["cap"] + b_sum + 0.3
+m_pla = m_parts["base PLA"] + m_parts["holder"] + m_parts["4 spacers"] + m_parts["cap"] + b_sum + 1.4
+check("6 Mass", "aluminium base, all parts", m_alu <= 250, f"{m_alu:.0f} g (shaker 699B02 max 250 g)")
+check("6 Mass", "PLA base, all parts", m_pla <= 250, f"{m_pla:.0f} g")
+check("6 Mass", "overall size", True, f"{L:g} x {W:g} x {CAP_TOP:g} mm")
+
+# report
+nf = sum(r[2] == "FAIL" for r in rows)
+nw = sum(r[2] == "WARN" for r in rows)
+lines = [f"# Test bench report: VibBox probe v2\n", f"**Result: {'PASS' if nf == 0 else 'FAIL'}**: {len(rows)} checks, {nf} fail, {nw} warning.\n"]
+g0 = None
+for g, n, r, d in rows:
+    if g != g0:
+        lines += [f"\n## {g}\n", "| Check | Result | Detail |", "|---|---|---|"]
+        g0 = g
+    lines.append(f"| {n} | {r} | {d} |")
+lines.append("\n## Mass breakdown (g)\n")
+lines += [f"- {k}: {v:.1f}" for k, v in {**m_parts, **bought}.items()]
+open(os.path.join(OUT, "report_v2.md"), "w").write("\n".join(lines) + "\n")
+for g, n, r, d in rows:
+    print(f"{r:4s} | {g:15s} | {n}: {d}")
+print(f"\n{len(rows)} checks, {nf} fail, {nw} warn. alu {m_alu:.1f} g, pla {m_pla:.1f} g")

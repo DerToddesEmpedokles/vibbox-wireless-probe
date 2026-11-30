@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif" width="680" height="400" viewBox="0 0 680 400" role="img"><defs><marker id="a-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-coral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#D85A30" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect width="680" height="400" fill="#FFFFFF"/><title>Round versus rounded rectangle probe</title><desc>Top views to scale and side heights.</desc>
+
+<text font-size="14" font-weight="bold" fill="#2C2C2A" x="150" y="36" text-anchor="middle">Round Ø42 (v1): stacked</text>
+<circle fill="#FFFFFF" stroke="#888780" cx="150" cy="140" r="63" stroke-width="0.8"/>
+<rect fill="#FAECE7" stroke="#993C1D" x="120" y="95" width="60" height="90" rx="3" stroke-width="0.5"/>
+<rect fill="#E1F5EE" stroke="#0F6E56" x="136" y="113" width="63" height="53" rx="3" stroke-width="0.5" opacity="0.85"/>
+<text font-size="12" fill="#5F5E5A" x="167" y="140" text-anchor="middle" dominant-baseline="middle">XIAO</text>
+<text font-size="12" fill="#5F5E5A" x="128" y="178">LiPo</text>
+<text font-size="12" fill="#5F5E5A" x="150" y="226" text-anchor="middle">XIAO sits on top of the LiPo</text>
+<text font-size="14" font-weight="bold" fill="#2C2C2A" x="480" y="36" text-anchor="middle">Rounded rect 45 x 36 (v2): side by side</text>
+<rect fill="#FFFFFF" stroke="#888780" x="412" y="86" width="135" height="108" rx="12" stroke-width="0.8"/>
+<rect fill="#FAECE7" stroke="#993C1D" x="420" y="95" width="60" height="90" rx="3" stroke-width="0.5"/>
+<text font-size="12" fill="#5F5E5A" x="450" y="140" text-anchor="middle" dominant-baseline="middle">LiPo</text>
+<rect fill="#E1F5EE" stroke="#0F6E56" x="483" y="95" width="53" height="63" rx="3" stroke-width="0.5"/>
+<text font-size="12" fill="#5F5E5A" x="509" y="126" text-anchor="middle" dominant-baseline="middle">XIAO</text>
+<line x1="509" y1="94" x2="509" y2="70" stroke="#5F5E5A" stroke-width="1" marker-end="url(#a-gray)"/>
+<text font-size="12" fill="#5F5E5A" x="517" y="70">USB-C</text>
+<text font-size="12" fill="#5F5E5A" x="480" y="226" text-anchor="middle">One layer only, so much lower</text>
+<line x1="40" y1="356" x2="640" y2="356" stroke="#B4B2A9" stroke-width="0.5"/>
+<rect fill="#F1EFE8" stroke="#5F5E5A" x="80" y="250" width="105" height="106" rx="4" stroke-width="0.5"/>
+<text font-size="14" font-weight="bold" fill="#2C2C2A" x="132" y="303" text-anchor="middle" dominant-baseline="middle">42.5</text>
+<text font-size="12" fill="#5F5E5A" x="132" y="376" text-anchor="middle">v1 round, pins kept</text>
+<rect fill="#F1EFE8" stroke="#5F5E5A" x="287" y="269" width="105" height="87" rx="4" stroke-width="0.5"/>
+<text font-size="14" font-weight="bold" fill="#2C2C2A" x="340" y="312" text-anchor="middle" dominant-baseline="middle">35</text>
+<text font-size="12" fill="#5F5E5A" x="340" y="376" text-anchor="middle">round, pins cut</text>
+<rect fill="#E1F5EE" stroke="#0F6E56" x="480" y="291" width="112" height="65" rx="4" stroke-width="0.8"/>
+<text font-size="14" font-weight="bold" fill="#2C2C2A" x="536" y="323" text-anchor="middle" dominant-baseline="middle">26.1</text>
+<text font-size="12" fill="#5F5E5A" x="536" y="376" text-anchor="middle">v2 rounded rect, pins cut</text>
+</svg>

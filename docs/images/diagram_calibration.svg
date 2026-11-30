@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif" width="680" height="290" viewBox="0 0 680 290" role="img"><defs><marker id="a-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-coral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#D85A30" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect width="680" height="290" fill="#FFFFFF"/><title>Calibration of the three axes</title><desc>Shaker for Z, gravity flip for X and Y.</desc>
+
+<text font-size="14" font-weight="bold" fill="#2C2C2A" x="120" y="44" text-anchor="middle">Z: on the shaker</text>
+<rect fill="#FFFFFF" stroke="#888780" x="85" y="110" width="70" height="58" rx="6" stroke-width="0.8"/>
+<rect fill="#F1EFE8" stroke="#5F5E5A" x="70" y="170" width="100" height="40" rx="4" stroke-width="0.5"/>
+<text font-size="12" fill="#5F5E5A" x="120" y="190" text-anchor="middle" dominant-baseline="middle">Shaker</text>
+<line x1="120" y1="158" x2="120" y2="122" stroke="#D85A30" stroke-width="2" marker-end="url(#a-coral)"/>
+<text font-size="12" fill="#5F5E5A" x="127" y="134">Z</text>
+<line x1="190" y1="112" x2="190" y2="206" stroke="#5F5E5A" stroke-width="1.5" marker-start="url(#a-gray)" marker-end="url(#a-gray)"/>
+<text font-size="12" fill="#5F5E5A" x="120" y="240" text-anchor="middle">k = 1.000 g ÷ RMS read</text>
+<text font-size="12" fill="#5F5E5A" x="120" y="258" text-anchor="middle">(offset drops out)</text>
+<text font-size="14" font-weight="bold" fill="#2C2C2A" x="340" y="44" text-anchor="middle">X and Y: flip with gravity</text>
+<line x1="250" y1="192" x2="430" y2="192" stroke="#5F5E5A" stroke-width="1"/>
+<rect fill="#FFFFFF" stroke="#888780" x="275" y="120" width="34" height="70" rx="5" stroke-width="0.8"/>
+<line x1="292" y1="172" x2="292" y2="132" stroke="#1D9E75" stroke-width="2" marker-end="url(#a-teal)"/>
+<text font-size="12" fill="#5F5E5A" x="292" y="210" text-anchor="middle">X up: +1 g</text>
+<rect fill="#FFFFFF" stroke="#888780" x="371" y="120" width="34" height="70" rx="5" stroke-width="0.8"/>
+<line x1="388" y1="138" x2="388" y2="178" stroke="#1D9E75" stroke-width="2" marker-end="url(#a-teal)"/>
+<text font-size="12" fill="#5F5E5A" x="388" y="210" text-anchor="middle">X down: −1 g</text>
+<text font-size="12" fill="#5F5E5A" x="340" y="240" text-anchor="middle">k = 2 g ÷ (up − down)</text>
+<text font-size="12" fill="#5F5E5A" x="340" y="258" text-anchor="middle">offset = (up + down) ÷ 2</text>
+<text font-size="14" font-weight="bold" fill="#2C2C2A" x="555" y="44" text-anchor="middle">Then, always</text>
+<rect fill="#E1F5EE" stroke="#0F6E56" x="460" y="130" width="190" height="50" rx="8" stroke-width="0.5"/>
+<text font-size="14" font-weight="bold" fill="#085041" x="555" y="155" text-anchor="middle" dominant-baseline="middle">g = (raw − offset) × k</text>
+<text font-size="12" fill="#5F5E5A" x="555" y="240" text-anchor="middle">Once per probe, saved</text>
+<text font-size="12" fill="#5F5E5A" x="555" y="258" text-anchor="middle">in the software</text>
+</svg>

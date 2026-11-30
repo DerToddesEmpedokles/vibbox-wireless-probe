@@ -1,0 +1,20 @@
+item,qty,part,use,notes
+1a,1,Aluminium base 45 x 36 x 8 (6061 or similar),stud + sensor mount,waterjet from 8 mm plate: aluminium_base/*outline_only.dxf; drill and tap per drawing sheet 2
+1b,1,PLA base 45 x 36 x 8,bench tests only,print/v2_base_PLA_45x36x8.stl; 100 % infill
+2,4,Spacer D7 x 4 (PLA),between base and holder,print/v2_spacer_x4.stl; 100 % infill
+3,1,Holder plate (PLA or PETG),battery + XIAO,print/v2_holder.stl
+4,1,Cap (PLA or PETG/ASA),cover,print/v2_cap.stl
+5,1,GY-291 ADXL345 board,sensor,header removed; glued + 2 x M2
+6,1,LiPo 602030 3.7 V 300 mAh with protection board,battery,6 x 20 x 30 mm
+7,1,Seeed XIAO ESP32-C6,controller + radio + charger,
+8,1,Slide switch SS12D00G4 (4 mm lever),battery on/off,charges only when ON
+9,4,M3 x 16 countersunk (ISO 10642 / DIN 7991),base > spacer > holder,
+10,2,M2 x 12 countersunk + M2 nut,sensor board > base,
+11,4,M3 hex nut (DIN 934),flush recesses on top of the holder,or M3 brass heat-set inserts later
+12,3,M2 x 6 pan head,cap > holder edge (side),cuts its own thread in plastic
+13,1,10-32 UNF set screw 1/8 in,stud stop (aluminium base),
+14,1,10-32 UNF hex nut 3/8 in,stud thread (PLA base only),glued with epoxy
+15,1,PCB 081A08 stud (10-32 to 1/4-28),mount on the 699B02 shaker,10-32 end must stick out <= 4.5 mm
+16,1,Magnet base with 10-32 stud (optional),magnet mounting,flat or two-pole curved
+-,-,Kapton tape; hard 5-min epoxy; 1.1 mm double-sided foam tape; 28-30 AWG silicone wire,assembly,
+-,-,Tools: 10-32 UNF tap; drills 2.4 / 3.4 / 4.0 mm; 90 deg countersink; drill press,aluminium base,
