@@ -1,6 +1,6 @@
 # Test bench report: VibBox probe v2
 
-**Result: PASS**: 36 checks, 0 fail, 0 warning.
+**Result: PASS**: 44 checks, 0 fail, 2 warning.
 
 
 ## 1 Interference
@@ -14,10 +14,13 @@
 
 | Check | Result | Detail |
 |---|---|---|
-| cap lowers onto the base from 30 mm | PASS | never touches anything |
+| cap lowers onto the base from 30 mm (rocker snapped in) | PASS | never touches anything |
 | USB-C plug (rubber 12 x 6.5) fully in | PASS | plug clears cap, holder and battery |
 | plug reaches the receptacle | PASS | receptacle mouth 2.2 mm inside the outer wall face; rubber enters the 13.4 x 7.4 window |
-| switch lever sticks out of the notch | PASS | lever tip 1.8 mm proud of the wall |
+| rocker sticks out of the +x wall | PASS | rocker 4.2 mm proud of the wall |
+| rocker frame sits on the flat wall | PASS | 8.5 of 10.4 mm on the flat face; the corner end stands off 0.6 mm |
+| rocker clips: wall thickness | WARN | wall 2.0 mm at the hole (KCD11 clips usually take about 1-2 mm panels; not tested) |
+| rocker sizes | WARN | from photos against a caliper scale, +-1 mm: measure before the final print |
 
 ## 3 Screws
 
@@ -52,10 +55,15 @@
 | battery, XIAO (incl. USB port), spacers >= 0.2 mm from the wall | PASS | all clear |
 | spare: battery width (wall to rib) | PASS | 1.1 mm |
 | spare: battery length | PASS | 2.0 mm |
-| spare: battery thickness (to cap roof) | PASS | 2.1 mm |
+| spare: battery thickness (to cap roof) | PASS | 9.1 mm |
 | spare: XIAO width (rib to wall) | PASS | 1.3 mm |
-| spare: XIAO height (to cap roof) | PASS | 2.6 mm |
-| spare: switch height (to plate relief) | PASS | 2.4 mm |
+| spare: XIAO height (to cap roof) | PASS | 9.6 mm |
+| spare: rocker body to the cap roof | PASS | 0.4 mm |
+| spare: rocker to the XIAO (y) | PASS | 0.7 mm |
+| spare: rocker to the -y wall | PASS | 0.6 mm |
+| spare: rocker tabs above the plate | PASS | 2.5 mm |
+| spare: rocker frame above the +x cap screw head | PASS | 0.6 mm |
+| spare: rocker tab ends to the XIAO stop rib (x) | PASS | 1.6 mm |
 | spare: sensor board, each side in the pocket | PASS | 1.5 mm |
 | spare: USB plug rubber, each side in the window | PASS | 0.7 mm |
 
@@ -67,29 +75,29 @@
 | cap: USB window bridge | PASS | roof down, window bridges 13.4 mm |
 | thin rib between battery and XIAO | PASS | 0.8 mm wide (min 0.8 for a 0.4 nozzle) |
 | base_PLA: one valid solid | PASS | 1 solid, 11.85 cm3 |
-| holder: one valid solid | PASS | 1 solid, 3.07 cm3 |
-| cap: one valid solid | PASS | 1 solid, 7.74 cm3 |
+| holder: one valid solid | PASS | 1 solid, 3.11 cm3 |
+| cap: one valid solid | PASS | 1 solid, 9.66 cm3 |
 | spacer: one valid solid | PASS | 1 solid, 0.12 cm3 |
 
 ## 6 Mass
 
 | Check | Result | Detail |
 |---|---|---|
-| aluminium base, all parts | PASS | 67 g (shaker 699B02 max 250 g) |
-| PLA base, all parts | PASS | 49 g |
-| overall size | PASS | 45 x 36 x 26.1 mm |
+| aluminium base, all parts | PASS | 71 g (shaker 699B02 max 250 g) |
+| PLA base, all parts | PASS | 53 g |
+| overall size | PASS | 45 x 36 x 33.1 mm |
 
 ## Mass breakdown (g)
 
 - base alu: 33.3
 - base PLA: 14.7
-- holder: 3.8
+- holder: 3.9
 - 4 spacers: 0.6
-- cap: 9.8
+- cap: 12.3
 - LiPo 602030: 6.5
 - XIAO C6: 2.0
 - GY-291: 1.5
-- switch: 0.3
+- switch: 2.0
 - 4 x M3x16 + nuts: 5.0
 - 2 x M2x12 + nuts: 1.2
 - 3 x M2x6: 0.8

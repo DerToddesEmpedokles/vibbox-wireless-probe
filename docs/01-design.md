@@ -14,7 +14,7 @@ The first version was round (Ø42). The battery and the XIAO are rectangles, so 
 
 | | v1 round, stacked | **v2 rounded rectangle** |
 |---|---|---|
-| Height | 42.5 mm (35 with the header pins cut) | **26.1 mm** |
+| Height | 42.5 mm (35 with the header pins cut) | **33.1 mm** with the rocker switch (26.1 with a slide switch) |
 | Heavy parts | high up | low, near the base |
 | Rocking and swaying | more | less: stiffer, higher resonance |
 | Steady on a magnet | ok | better (lower, wider) |
@@ -60,7 +60,7 @@ The real heat comes from outside: a hot motor and the sun. PLA goes soft at abou
 
 | | condition-monitoring-vibrometer (v2 FDM) | VibBox v2 |
 |---|---|---|
-| Overall size (from its STEP files) | 62 × 58 × 30.4 mm | 45 × 36 × 26.1 mm |
+| Overall size (from its STEP files) | 62 × 58 × 30.4 mm | 45 × 36 × 33.1 mm |
 | Weight | ≈ 91 g docked | ≈ 67 g |
 | Stud to sensor | M5 nut in a printed PLA core | 10-32 thread in aluminium |
 | Body | held on the core by magnets (quick dock) | bolted block |

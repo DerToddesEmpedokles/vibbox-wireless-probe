@@ -75,17 +75,20 @@ for kind in ("alu", "pla"):
     check("1 Interference", f"{kind} base: {len(it)} items, {n} pairs", not bad, "no overlap" if not bad else "; ".join(bad))
 
 it = items("alu")
-inside = {k: v for k, v in it.items() if k not in ("cap",) and not k.startswith("m2screw")}
+rocker_in_cap = SWITCH_KIND == "rocker"       # the rocker snaps into the cap and comes down with it
+inside = {k: v for k, v in it.items() if k not in ("cap",) and not k.startswith("m2screw")
+          and not (rocker_in_cap and k == "switch")}
 
 # 2 assembly paths
 hits = []
-c = cap()
+c = cap().union(switch()) if rocker_in_cap else cap()
 for dz in range(1, 30):
     cz = c.translate((0, 0, dz))
     for k, w in inside.items():
         if vol(cz, w) > 0.02:
             hits.append(f"{k} at +{dz} mm")
-check("2 Paths", "cap lowers onto the base from 30 mm", not hits, "never touches anything" if not hits else "; ".join(hits[:6]))
+check("2 Paths", "cap lowers onto the base from 30 mm" + (" (rocker snapped in)" if rocker_in_cap else ""), not hits,
+      "never touches anything" if not hits else "; ".join(hits[:6]))
 shell, rub = usb_plug()
 pv = [f"{k} {vol(p, w):.2f}" for p in (shell, rub) for k, w in (("cap", c), ("holder", it["holder"]), ("lipo", it["lipo"]))
       if vol(p, w) > 0.02]
@@ -95,7 +98,17 @@ check("2 Paths", "plug reaches the receptacle", ins <= 0.5,
       f"receptacle mouth {abs(ins):.1f} mm inside the outer wall face; rubber enters the {WIN_W} x {WIN_H} window")
 lv = it["switch"]
 lb = bb(lv)
-check("2 Paths", "switch lever sticks out of the notch", lb.xmax > L / 2 + 0.8, f"lever tip {lb.xmax - L / 2:.1f} mm proud of the wall")
+if rocker_in_cap:
+    check("2 Paths", "rocker sticks out of the +x wall", lb.xmax > L / 2 + 3.0, f"rocker {lb.xmax - L / 2:.1f} mm proud of the wall")
+    on_flat = min(RK_YC + RK_FRAME_Y / 2, W / 2 - R_OUT) - max(RK_YC - RK_FRAME_Y / 2, -W / 2 + R_OUT)
+    ax_ = math.sqrt(R_OUT ** 2 - min(R_OUT, (-W / 2 + R_OUT) - (RK_YC - RK_FRAME_Y / 2)) ** 2)
+    check("2 Paths", "rocker frame sits on the flat wall", on_flat / RK_FRAME_Y >= 0.75,
+          f"{on_flat:.1f} of {RK_FRAME_Y} mm on the flat face; the corner end stands off {R_OUT - ax_:.1f} mm")
+    check("2 Paths", "rocker clips: wall thickness", False,
+          f"wall {WALL} mm at the hole (KCD11 clips usually take about 1-2 mm panels; not tested)", warn=True)
+    check("2 Paths", "rocker sizes", False, "from photos against a caliper scale, +-1 mm: measure before the final print", warn=True)
+else:
+    check("2 Paths", "switch lever sticks out of the notch", lb.xmax > L / 2 + 0.8, f"lever tip {lb.xmax - L / 2:.1f} mm proud of the wall")
 
 # 3 screws
 nut_bot = PLATE_TOP - M3_RECESS_D
@@ -151,7 +164,13 @@ spare = {
     "battery thickness (to cap roof)": CAP_IN_TOP - (PLATE_TOP + BAT_T),
     "XIAO width (rib to wall)": (XIAO[0] - 1.4) + (LI / 2 - XIAO[1]),
     "XIAO height (to cap roof)": CAP_IN_TOP - (XIAO_Z + XIAO_T + USB_H),
-    "switch height (to plate relief)": (PLATE_Z + 2.0) - (BT + SW_BODY[2]),
+    **({"rocker body to the cap roof": CAP_IN_TOP - (RK_ZC + RK_BODY_Z / 2),
+        "rocker to the XIAO (y)": XIAO[2] - (RK_YC + RK_BODY_Y / 2),
+        "rocker to the -y wall": (RK_YC - RK_BODY_Y / 2) - (-WI / 2),
+        "rocker tabs above the plate": (RK_ZF0 + RK_TABS_FROM_BOTTOM[0] - RK_TAB_T / 2) - PLATE_TOP,
+        "rocker frame above the +x cap screw head": RK_ZF0 - (PLATE_Z + PLATE_T / 2 + 1.9),
+        "rocker tab ends to the XIAO stop rib (x)": (RK_X_FACE - RK_DEPTH) - STOP_RIB_X[1]}
+       if rocker_in_cap else {"switch height (to plate relief)": (PLATE_Z + 2.0) - (BT + SW_BODY[2])}),
     "sensor board, each side in the pocket": min(POCKET[1] - (BOARD_C[0] + GY_L / 2), (BOARD_C[1] - GY_W / 2) - POCKET[2]),
     "USB plug rubber, each side in the window": (WIN_W - 12.0) / 2,
 }
@@ -176,7 +195,7 @@ m_parts = {
     "4 spacers": 4 * spacer().val().Volume() * rho["pla"] / 1000,
     "cap": cap().val().Volume() * rho["petg"] / 1000,
 }
-bought = {"LiPo 602030": 6.5, "XIAO C6": 2.0, "GY-291": 1.5, "switch": 0.3, "4 x M3x16 + nuts": 4 * 1.25,
+bought = {"LiPo 602030": 6.5, "XIAO C6": 2.0, "GY-291": 1.5, "switch": 2.0 if SWITCH_KIND == "rocker" else 0.3, "4 x M3x16 + nuts": 4 * 1.25,
           "2 x M2x12 + nuts": 2 * 0.6, "3 x M2x6": 3 * 0.25, "wires, tape, epoxy": 1.5}
 b_sum = sum(bought.values())
 m_alu = m_parts["base alu"] + m_parts["holder"] + m_parts["4 spacers"] + m_parts["cap"] + b_sum + 0.3

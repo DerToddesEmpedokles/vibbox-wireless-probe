@@ -4,17 +4,17 @@
 
 ## Virtual test bench (done)
 
-`cad/verify_v2.py` checks the CAD before anything is printed. Result: **34 checks, 0 fail**. Full report: [`cad/check/report_v2.md`](../cad/check/report_v2.md).
+`cad/verify_v2.py` checks the CAD before anything is printed. Result: **44 checks, 0 fail, 2 warnings** (rocker sizes from photos; rocker clips on a 2 mm wall not tested). Full report: [`cad/check/report_v2.md`](../cad/check/report_v2.md).
 
 | Group | What is checked |
 |---|---|
 | Interference | every pair of parts and screws, with both bases: nothing overlaps |
-| Paths | the cap lowers onto the base without touching anything, the USB-C plug (rubber 12 × 6.5) goes fully in, the switch lever sticks out of its notch |
+| Paths | the cap lowers onto the base without touching anything, the USB-C plug (rubber 12 × 6.5) goes fully in, the rocker sticks out of the +x wall and its frame sits on the flat face |
 | Screws | M3 × 16 fully in its nut (tip flush, the battery sits on top), M2 × 12 through its nut, M2 × 6 thread length, bottom flat |
 | Fit | chip on the stud axis, room for the sensor wires, board touches nothing, 4.8 mm of stud thread, gaps to the cap wall |
 | Print | bridges ≤ 20 mm, each part one valid solid |
-| Spare room | battery 1.1 mm (width), 2.0 (length), 2.1 (thickness); XIAO 1.3 / 2.6; switch 2.4 (height); sensor 1.5 per side; USB plug 0.7 per side |
-| Mass | ≈ 67 g aluminium, ≈ 49 g PLA (shaker limit 250 g) |
+| Spare room | battery 1.1 mm (width), 2.0 (length), 2.1 (thickness); XIAO 1.3 / 2.6; rocker 0.4 to the roof, 0.7 to the XIAO, 0.6 to the wall, tabs 2.5 above the plate; sensor 1.5 per side; USB plug 0.7 per side |
+| Mass | ≈ 71 g aluminium, ≈ 53 g PLA (shaker limit 250 g) |
 
 ![Cut through the middle, PLA base](images/render_v2_section_pla.png)
 
@@ -27,7 +27,7 @@ The model uses datasheet or typical values for these. Every one has spare room b
 | GY-291 holes | ±7.5 / +5.5 mm from the board centre, chip 1.2 mm toward the holes |
 | LiPo 602030 | 20 × 30 × 6, wires leave near one corner of the short end |
 | USB-C plug rubber | at most 12 × 6.5 mm |
-| Slide switch SS12D00G4 | body ≈ 8.6 × 3.6 × 3.5, lever 4 mm |
+| Rocker KCD11 | hole 13.5 × 8.5 (shop); frame 15 × 10.4, about 19 long, 4.2 outside the wall (from photos, ±1 mm) |
 | XIAO BAT pads | over the window under the XIAO (x 4.5 to 16, y −4 to 6) |
 
 ```bash

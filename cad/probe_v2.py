@@ -70,13 +70,37 @@ SW_BODY = (3.5, 8.6, 3.6)              # radial(x), tangential(y), height
 SW_LEVER = 4.0
 NOTCH_W, NOTCH_H = 7.0, 4.5
 
+# ---------------- on/off switch: which one ----------------
+# "rocker": KCD11 mini rocker, 2 tabs, snapped into the +x cap wall in the free corner (lower right,
+#           next to the XIAO). The cap gets taller; base, spacers, holder and bolts stay the same.
+# "slide":  SS12D00G4 on the base at +x, lever out of a notch (the first design, cap 26.1 tall).
+SWITCH_KIND = "rocker"
+# KCD11 sizes: shop data 15 x 10 x 18 incl. tabs, hole 13.5 x 8.5; the user's switch measured from
+# photos against a caliper scale (+-1 mm): frame 15 x 10.4, 19 long, about 4.2 outside the wall.
+RK_HOLE_Y, RK_HOLE_Z = 8.6, 13.6       # snap-in hole in the wall (shop 8.5 x 13.5, +0.1)
+RK_BODY_Y, RK_BODY_Z = 8.5, 13.5       # body through the hole (long side upright)
+RK_FRAME_Y, RK_FRAME_Z, RK_FRAME_T = 10.4, 15.0, 1.6
+RK_PROUD = 4.2                         # rocker + frame outside the wall face
+RK_BODY_D = 9.3                        # wall face to the end of the body
+RK_DEPTH = 14.9                        # wall face to the tab ends
+RK_TAB_W, RK_TAB_T = 3.0, 0.6
+RK_TABS_FROM_BOTTOM = (2.3, 7.2)       # tab positions from the lower frame edge (both tabs low, near the plate)
+RK_YC = -11.2                          # between the -y wall (0.55 mm) and the XIAO (0.75 mm)
+RK_ZF0 = 16.5                          # frame bottom: 0.6 above the +x cap screw head (z 12.1..15.9)
+RK_ZC = RK_ZF0 + RK_FRAME_Z / 2
+RK_X_FACE = L / 2                      # the frame sits on the outer face of the +x wall
+if SWITCH_KIND == "rocker":
+    CAP_IN_TOP = max(CAP_IN_TOP, round(RK_ZC + RK_BODY_Z / 2 + 0.35, 1))
+    CAP_TOP = CAP_IN_TOP + CAP_TOP_T
+
 # ---------------- cap screws: 3 x M2 radial into the plate edge ----------------
 M2_PILOT, M2_CLR = 1.6, 2.4
 M2_DEPTH = 7.0
 CAP_SCREWS = [("-x", 3.0), ("+x", -7.0), ("+y", -10.0)]   # (side, position along that side)
 
 # ---------------- wire holes in the plate ----------------
-WIRE_HOLE = (3.0, 10.0, -14.0, -9.0)       # sensor + battery wires (free corner, lower right)
+WIRE_HOLE = (2.0, 10.0, -14.0, -9.0)       # sensor + battery wires (free corner, lower right)
+STOP_RIB_X = (2.0, 6.0) if SWITCH_KIND == "rocker" else (4.5, 16.5)   # XIAO stop; shorter so the rocker tabs pass
 BAT_WIN = (4.5, 16.0, -4.0, 6.0)           # under the XIAO: BAT pads + switch wires
 
 
@@ -175,8 +199,9 @@ def holder():
     for (x, y) in SP_PTS:
         h = h.cut(W0(PLATE_Z).center(x, y).circle(M3_CLR / 2).extrude(PLATE_T))
         h = h.cut(hexprism(M3_RECESS_AF, M3_RECESS_D + 0.01, x, y, PLATE_TOP - M3_RECESS_D, 0))
-    # relief over the switch (underside), so a taller switch body still fits
-    h = h.cut(boxp(16.5, PLATE_L / 2 + 0.1, -5.0, 5.0, PLATE_Z - 0.01, PLATE_Z + 2.0))
+    # relief over the slide switch (underside), so a taller switch body still fits
+    if SWITCH_KIND == "slide":
+        h = h.cut(boxp(16.5, PLATE_L / 2 + 0.1, -5.0, 5.0, PLATE_Z - 0.01, PLATE_Z + 2.0))
     # wire holes
     for (a, b, c, d) in (WIRE_HOLE, BAT_WIN):
         h = h.cut(boxp(a, b, c, d, PLATE_Z - 0.01, PLATE_TOP + 0.01))
@@ -187,7 +212,7 @@ def holder():
         h = h.cut(radial_cyl(side, pos, M2_PILOT / 2, hd - M2_DEPTH, hd + 0.1, zc))
     # thin rib between battery and XIAO, stop rib at the far end of the XIAO
     h = h.union(boxp(0.6, 1.4, -14.0, 14.0, PLATE_TOP, PLATE_TOP + 2.5))
-    h = h.union(boxp(4.5, 16.5, XIAO[2] - 0.9, XIAO[2] - 0.1, PLATE_TOP, PLATE_TOP + TAPE + 1.0))
+    h = h.union(boxp(STOP_RIB_X[0], STOP_RIB_X[1], XIAO[2] - 0.9, XIAO[2] - 0.1, PLATE_TOP, PLATE_TOP + TAPE + 1.0))
     return h
 
 
@@ -199,8 +224,13 @@ def cap():
     win = boxp(USB_XC - WIN_W / 2, USB_XC + WIN_W / 2, WI / 2 - 1.0, W / 2 + 1.0,
                USB_ZC - WIN_H / 2, USB_ZC + WIN_H / 2).edges("|Y").fillet(WIN_R)
     c = c.cut(win)
-    # switch notch, open at the bottom (+x wall)
-    c = c.cut(boxp(LI / 2 - 1.0, L / 2 + 1.0, -NOTCH_W / 2, NOTCH_W / 2, BT - 0.1, BT + NOTCH_H))
+    if SWITCH_KIND == "rocker":
+        # snap-in hole for the KCD11 rocker (+x wall, free corner), long side upright
+        c = c.cut(boxp(LI / 2 - 1.0, L / 2 + 1.0, RK_YC - RK_HOLE_Y / 2, RK_YC + RK_HOLE_Y / 2,
+                       RK_ZC - RK_HOLE_Z / 2, RK_ZC + RK_HOLE_Z / 2))
+    else:
+        # switch notch, open at the bottom (+x wall)
+        c = c.cut(boxp(LI / 2 - 1.0, L / 2 + 1.0, -NOTCH_W / 2, NOTCH_W / 2, BT - 0.1, BT + NOTCH_H))
     # radial M2 slots (2.4 wide, 3.4 tall so the cap can sit flat on the base)
     zc = PLATE_Z + PLATE_T / 2
     for side, pos in CAP_SCREWS:
@@ -293,7 +323,23 @@ def tape():
     return t.cut(boxp(a - 0.5, b + 0.5, c_ - 0.5, d + 0.5, PLATE_TOP - 1, PLATE_TOP + 2))
 
 
+def rocker():
+    """KCD11 in the cap wall: frame + rocker outside, body and 2 tabs inside (simple blocks)"""
+    xf, yc, zc = RK_X_FACE, RK_YC, RK_ZC
+    frame = boxp(xf, xf + RK_FRAME_T, yc - RK_FRAME_Y / 2, yc + RK_FRAME_Y / 2, RK_ZF0, RK_ZF0 + RK_FRAME_Z)
+    rock = boxp(xf + RK_FRAME_T, xf + RK_PROUD, yc - 3.6, yc + 3.6, zc - 6.0, zc + 6.0)
+    body = boxp(xf - RK_BODY_D, xf, yc - RK_BODY_Y / 2, yc + RK_BODY_Y / 2, zc - RK_BODY_Z / 2, zc + RK_BODY_Z / 2)
+    s = frame.union(rock).union(body)
+    for dz in RK_TABS_FROM_BOTTOM:
+        z = RK_ZF0 + dz
+        s = s.union(boxp(xf - RK_DEPTH, xf - RK_BODY_D + 0.1, yc - RK_TAB_W / 2, yc + RK_TAB_W / 2,
+                         z - RK_TAB_T / 2, z + RK_TAB_T / 2))
+    return s
+
+
 def switch():
+    if SWITCH_KIND == "rocker":
+        return rocker()
     x1 = SW_X_OUT
     x0 = x1 - SW_BODY[0]
     bx = boxp(x0, x1, -SW_BODY[1] / 2, SW_BODY[1] / 2, BT + 0.05, BT + SW_BODY[2])

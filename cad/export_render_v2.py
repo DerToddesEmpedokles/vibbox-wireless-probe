@@ -120,7 +120,9 @@ def parts(kind="alu", cap_op=None):
          (set_screw() if kind == "alu" else nut_1032(), COL["dark"], 1)]
     p += [(spacer(q), COL["spacer"], 1) for q in SP_PTS]
     p += [(holder(), COL["holder"], 1), (sensor(), COL["sensor"], 1), (lipo(), COL["lipo"], 1),
-          (xiao(), COL["xiao"], 1), (switch(), COL["switch"], 1)]
+          (xiao(), COL["xiao"], 1)]
+    if SWITCH_KIND != "rocker" or cap_op is not None:      # the rocker sits in the cap
+        p.append((switch(), COL["switch"], 1))
     p += [(w, COL["screw"], 1) for w in m3_screws() + m3_nuts() + m25_screws() + m25_nuts() + m2_screws()]
     if cap_op is not None:
         p.append((cap(), COL["cap"], cap_op))
@@ -134,7 +136,8 @@ def exploded_items():
     it = [(w.translate((0, 0, dz["m3"])), COL["screw"], 1) for w in m3_screws()]
     it += [(w.translate((0, 0, dz["m25"])), COL["screw"], 1) for w in m25_screws()]
     it += [(base_aluminium(), COL["alu"], 1), (set_screw().translate((0, 0, dz["stop"])), COL["dark"], 1),
-           (sensor().translate((0, 0, dz["sensor"])), COL["sensor"], 1), (switch().translate((0, 0, dz["sensor"])), COL["switch"], 1)]
+           (sensor().translate((0, 0, dz["sensor"])), COL["sensor"], 1),
+           (switch().translate((0, 0, dz["cap"] if SWITCH_KIND == "rocker" else dz["sensor"])), COL["switch"], 1)]
     it += [(w.translate((0, 0, dz["nut25"])), COL["screw"], 1) for w in m25_nuts()]
     it += [(spacer(p).translate((0, 0, dz["spacer"])), COL["spacer"], 1) for p in SP_PTS]
     it += [(holder().translate((0, 0, dz["holder"])), COL["holder"], 1)]

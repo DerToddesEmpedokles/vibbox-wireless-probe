@@ -14,7 +14,7 @@ import export_render_v2 as E
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # .../vibbox_v2_aluminium
 OUT = os.path.join(ROOT, "drawings")
 CHK = os.path.join(ROOT, "docs", "images")
-DATE = "2026-12-01"
+DATE = "2026-12-02"
 NS = 8
 RED = "#c00000"
 plt.rcParams["font.family"] = "DejaVu Sans"
@@ -97,7 +97,7 @@ def s1(pdf):
     leader(ax, (ox - s * 6, oy + s * (BT + 0.9)), (lx, oy + s * 9.5), "GY-291, epoxy + 2 x M2")
     leader(ax, (ox - s * 15, oy + s * (PLATE_Z + 1.5)), (lx, oy + s * 14.5), "holder plate 4")
     leader(ax, (ox - s * 10, oy + s * (PLATE_TOP + 3)), (lx, oy + s * 20), "LiPo 602030")
-    leader(ax, (ox - s * 20.8, oy + s * 22), (lx, oy + s * 25.5), "cap (PETG), carries nothing")
+    leader(ax, (ox - s * 20.8, oy + s * 22), (lx, oy + s * 25.5), "cap (PETG), carries the switch" if SWITCH_KIND == "rocker" else "cap (PETG), carries nothing")
     leader(ax, (ox + s * 10, oy + s * (XIAO_Z + 0.6)), (ox + s * 10, oy + s * CAP_TOP + 8), "XIAO C6 on foam tape", )
     leader(ax, (ox, oy + s * 6.5), (lx, oy - 2), "10-32 thread + set screw")
     # cut B-B through the USB port
@@ -124,13 +124,14 @@ def s1(pdf):
             ["3", "M2 x 6 pan head", "cap > holder (side)"],
             ["1", "10-32 set screw 1/8\"", "alu base, centre"],
             ["1", "10-32 hex nut 3/8\"", "PLA base, centre"],
+            ["1", "mini rocker KCD11 (2 tabs)", "cap, +x wall"] if SWITCH_KIND == "rocker" else
             ["1", "slide switch SS12D00G4", "on the base, +x"],
             ["-", "Kapton, epoxy, foam tape 1.1, wire", ""]]
     y = table(ax, X, y - 8, rows, [8, 50, 38], size=5.8)
     ax.text(X, y - 2, "Size, weight, frequency", fontsize=8, weight="bold", va="top")
     rows = [["", "aluminium base", "PLA base"],
             ["Size", f"{L:g} x {W:g} x {CAP_TOP:g}", f"{L:g} x {W:g} x {CAP_TOP:g}"],
-            ["Weight (estimate)", "about 67 g", "about 49 g"],
+            ["Weight (estimate)", "about 71 g", "about 53 g"],
             ["Shaker 699B02", "max 250 g: fine", "fine"]]
     y = table(ax, X, y - 8, rows, [26, 36, 34], size=5.8)
     txt(ax, X, y - 2,
@@ -228,7 +229,7 @@ def s4(pdf):
     leader(ax, (ox + s * 10, oy + s * 1), (lx + 114, oy + s * 2), "window under the XIAO")
     leader(ax, (ox + s * 16.5, oy + s * 12), (lx + 114, oy + s * 16), f"M3 nut recess (x4), {M3_RECESS_AF:.1f} AF, {M3_RECESS_D:.1f} deep")
     leader(ax, (ox + s * 0.5, oy + s * 13), (lx + 114, oy + s * 21), "0.8 mm rib")
-    leader(ax, (ox + s * 9, oy + s * (XIAO[2] - 0.5)), (lx + 114, oy - s * 6), "XIAO stop")
+    leader(ax, (ox + s * (STOP_RIB_X[0] + STOP_RIB_X[1]) / 2, oy + s * (XIAO[2] - 0.5)), (lx + 114, oy - s * 6), "XIAO stop")
     for side, pos in CAP_SCREWS:
         (sx_, sy_), (ux, uy) = radial_axis(side, pos)
         ax.plot([ox + s * sx_, ox + s * (sx_ + ux * M2_DEPTH)], [oy + s * sy_, oy + s * (sy_ + uy * M2_DEPTH)], color=RED, lw=1.0)
@@ -286,20 +287,32 @@ def s5(pdf):
     dim_v(ax, vx + s * L / 2 + 5, vy, vy + s * (USB_ZC - BT), f"{USB_ZC - BT:.1f}", ext_from=(vx + s * L / 2, wx))
     dim_v(ax, vx + s * L / 2 + 16, vy, vy + s * H, f"{H:g}", ext_from=(vx + s * L / 2, vx + s * L / 2))
     ax.text(vx, vy - 6, f"Seen from the USB side (+y). Window centre {USB_XC:.1f} from the middle, toward +x (left here).", fontsize=6.0, ha="center")
-    # view from +x (switch notch)
+    # view from +x (switch notch or rocker hole); seen from +x, +y is to the right
     nx, ny = 212, 30
     ax.add_patch(Rectangle((nx - s * W / 2, ny), s * W, s * H, fill=False, lw=0.8))
-    ax.add_patch(Rectangle((nx - s * NOTCH_W / 2, ny), s * NOTCH_W, s * NOTCH_H, fc="white", ec="k", lw=0.7))
+    if SWITCH_KIND == "rocker":
+        hx0, hz0 = nx + s * (RK_YC - RK_HOLE_Y / 2), ny + s * (RK_ZC - BT - RK_HOLE_Z / 2)
+        ax.add_patch(Rectangle((hx0, hz0), s * RK_HOLE_Y, s * RK_HOLE_Z, fc="white", ec="k", lw=0.7))
+        ax.add_patch(Rectangle((nx + s * (RK_YC - RK_FRAME_Y / 2), ny + s * (RK_ZF0 - BT)), s * RK_FRAME_Y, s * RK_FRAME_Z,
+                               fill=False, ec="#888", lw=0.5, ls="--"))
+    else:
+        ax.add_patch(Rectangle((nx - s * NOTCH_W / 2, ny), s * NOTCH_W, s * NOTCH_H, fc="white", ec="k", lw=0.7))
     for side, pos in CAP_SCREWS:
         if side == "+x":
             ax.add_patch(Rectangle((nx + s * pos - s * M2_CLR / 2, ny + s * (PLATE_Z + PLATE_T / 2 - BT - (M2_CLR + 1) / 2)),
                                    s * M2_CLR, s * (M2_CLR + 1), fill=False, lw=0.5))
-    dim_h(ax, nx - s * NOTCH_W / 2, nx + s * NOTCH_W / 2, ny + s * NOTCH_H + 2.5, 0.5, f"notch {NOTCH_W:g} x {NOTCH_H:g}")
-    ax.text(nx, ny - 5, "Seen from +x: switch notch, open at the bottom", fontsize=6, ha="center")
+    if SWITCH_KIND == "rocker":
+        dim_h(ax, hx0, hx0 + s * RK_HOLE_Y, ny + s * H + 3, 0.5, f"hole {RK_HOLE_Y:g} x {RK_HOLE_Z:g}")
+        dim_v(ax, nx - s * W / 2 - 6, ny, hz0, f"{RK_ZC - BT - RK_HOLE_Z / 2:.1f}", ext_from=(nx - s * W / 2, hx0))
+        ax.text(nx, ny - 5, f"Seen from +x: rocker hole, centre {abs(RK_YC):.1f} toward -y (left). Dashed: frame.", fontsize=6, ha="center")
+    else:
+        dim_h(ax, nx - s * NOTCH_W / 2, nx + s * NOTCH_W / 2, ny + s * NOTCH_H + 2.5, 0.5, f"notch {NOTCH_W:g} x {NOTCH_H:g}")
+        ax.text(nx, ny - 5, "Seen from +x: switch notch, open at the bottom", fontsize=6, ha="center")
     X = 175
     ax.text(X, 196, "Cap features", fontsize=7.5, weight="bold", va="top")
     rows = [["Feature", "Where", "Size"],
             ["USB-C window", f"+y wall, x = {USB_XC:.1f}", f"{WIN_W} x {WIN_H}, R{WIN_R:g}, centre {USB_ZC - BT:.1f} up"],
+            ["rocker hole", f"+x wall, y = {RK_YC:g}", f"{RK_HOLE_Y:g} x {RK_HOLE_Z:g}, KCD11 snaps in"] if SWITCH_KIND == "rocker" else
             ["switch notch", "+x wall, middle", f"{NOTCH_W:g} wide, {NOTCH_H:g} tall, open"],
             ["M2 slot", "-x wall, y = 3", "2.4 x 3.4 (slot = cap sits flat)"],
             ["M2 slot", "+x wall, y = -7", "2.4 x 3.4"],
@@ -317,7 +330,8 @@ def s5(pdf):
     txt(ax, X, y - 52,
         "Minimal: the X / Y / Z key = the sensor axes, and a lightning sign\n"
         "over the USB-C port. No holes: the cap stays closed (no vent needed).\n"
-        "Switch: lever toward the USB side = ON. Charge with the switch ON.\n"
+        + ("Switch: rocker pressed on 'I' = ON. Charge with the switch ON.\n" if SWITCH_KIND == "rocker" else
+         "Switch: lever toward the USB side = ON. Charge with the switch ON.\n") +
         "Angle on a stud: the long sides are parallel to X. Read the angle\n"
         "between the shaft and a long side (protractor or phone angle app)\n"
         "and type it on the page. On a magnet, turn X along the shaft (0\u00b0).", size=6)
@@ -334,10 +348,15 @@ def s6(pdf):
             ["SDO", "D9 (GPIO20, MISO)", "same"]]
     y = table(ax, X, 188, rows, [26, 36, 44], size=6.2)
     txt(ax, X, y - 2,
-        "Battery red -> switch (on the base) -> XIAO BAT+.  Battery black -> BAT-.\n"
-        "Switch: middle pin + the outer pin on the USB side, so lever toward USB = ON.\n"
-        "  Check with the battery only: ON = the XIAO runs. If not, use the other outer pin.\n"
-        "Switch wires come up through the window under the XIAO (BAT pads face down into it).\n"
+        ("Battery red -> rocker tab 1.  Rocker tab 2 -> XIAO BAT+.  Battery black -> BAT-.\n"
+         "Rocker KCD11: 2 tabs, either way round. Heat-shrink on both tabs (battery +).\n"
+         "  Check with the battery only: 'I' = the XIAO LED blinks, 'O' = off.\n"
+         "BAT+ / BAT- wires: down the window under the XIAO, up the wire hole.\n"
+         if SWITCH_KIND == "rocker" else
+         "Battery red -> switch (on the base) -> XIAO BAT+.  Battery black -> BAT-.\n"
+         "Switch: middle pin + the outer pin on the USB side, so lever toward USB = ON.\n"
+         "  Check with the battery only: ON = the XIAO runs. If not, use the other outer pin.\n"
+         "Switch wires come up through the window under the XIAO (BAT pads face down into it).\n") +
         "Never to 5V or 3V3. Check the + and - marks on the pads.\n"
         "28-30 AWG silicone wire, about 6 cm. A dab of epoxy on every joint.\n"
         "Keep the foam tape off the BAT pads.", size=6.2)
@@ -349,16 +368,27 @@ def s6(pdf):
         "3.  Kapton tape on the base top (poke the S1, S2 holes through). Thin hard epoxy.\n"
         "     Board on top: pads toward -y, holes over S1 S2, so the chip sits over C.\n"
         "     2 x M2 x 12 countersunk from below, nuts on top, snug. Cure 24 h.\n"
-        "4.  Switch: solder 2 wires, shorten the pins. Epoxy it on the base at +x,\n"
-        "     lever pointing out (sheet 7 outline).\n"
-        "5.  Sensor wires up through the wire hole, switch wires up through the XIAO window.\n"
-        "     4 spacers, holder on top, an M3 nut in each recess FIRST, then\n"
-        "     4 x M3 x 16 from below. Turn the bolt, the nut stays still.\n"
-        "6.  Battery on foam tape, left half, wire end toward -y. Red to the switch wire.\n"
-        "7.  XIAO: solder the sensor wires and BAT+ / BAT-. Foam tape, push it against the\n"
-        "     stop, USB-C at the +y wall.\n"
-        "8.  Flash vibbox_probe_xiao_c6. Test with the station web test BEFORE closing.\n"
-        "9.  Cap on (notch over the lever), 3 x M2 x 6 from the sides.\n"
+        + ("4.  Rocker: a 6 cm wire on each tab, heat-shrink. Push the wires, then the switch,\n"
+         "     through the cap hole from outside until it clicks ('I' at the top).\n"
+         "5.  Sensor wires up through the wire hole.\n"
+         "     4 spacers, holder on top, an M3 nut in each recess FIRST, then\n"
+         "     4 x M3 x 16 from below. Turn the bolt, the nut stays still.\n"
+         "6.  Battery on foam tape, left half, wire end toward -y. Red to rocker tab 1.\n"
+         "7.  XIAO: sensor wires on top, BAT+ / BAT- below (down the window, up the wire\n"
+         "     hole). BAT+ to rocker tab 2, BAT- to battery black. Foam tape, against the stop.\n"
+         "8.  Flash vibbox_probe_xiao_c6. Test with the station web test BEFORE closing.\n"
+         "9.  Cap on (fold the wires in), 3 x M2 x 6 from the sides.\n"
+         if SWITCH_KIND == "rocker" else
+         "4.  Switch: solder 2 wires, shorten the pins. Epoxy it on the base at +x,\n"
+         "     lever pointing out (sheet 7 outline).\n"
+         "5.  Sensor wires up through the wire hole, switch wires up through the XIAO window.\n"
+         "     4 spacers, holder on top, an M3 nut in each recess FIRST, then\n"
+         "     4 x M3 x 16 from below. Turn the bolt, the nut stays still.\n"
+         "6.  Battery on foam tape, left half, wire end toward -y. Red to the switch wire.\n"
+         "7.  XIAO: solder the sensor wires and BAT+ / BAT-. Foam tape, push it against the\n"
+         "     stop, USB-C at the +y wall.\n"
+         "8.  Flash vibbox_probe_xiao_c6. Test with the station web test BEFORE closing.\n"
+         "9.  Cap on (notch over the lever), 3 x M2 x 6 from the sides.\n") +
         "10. Calibrate: Z on the shaker, X and Y by the gravity flip (up / down).\n"
         "11. On a machine: note the angle between the shaft and the long side (= X).", size=6.2)
     ax.add_patch(FancyBboxPatch((X2, 40), 132, 40, boxstyle="round,pad=0.5", fc="#fff4e5", ec="#d08000", lw=0.6))
@@ -368,7 +398,8 @@ def s6(pdf):
         "   toward the holes (measured in the repo). Check yours.\n"
         "-  LiPo 602030: wires leave near one corner of the short end.\n"
         "-  USB-C plug rubber at most 12 x 6.5 mm.\n"
-        "-  SS12D00G4 switch body about 8.6 x 3.6 x 3.5, lever 4 mm.\n"
+        + ("-  KCD11 rocker: hole 13.5 x 8.5, about 19 long (from photos): measure yours.\n"
+         if SWITCH_KIND == "rocker" else "-  SS12D00G4 switch body about 8.6 x 3.6 x 3.5, lever 4 mm.\n") +
         "-  XIAO BAT pads sit over the window (x 4.5-16, y -4..6).", size=6)
     save_sheet(pdf, fig)
 
@@ -382,8 +413,10 @@ def s7(pdf):
         ax.plot(ox + x, oy + y, "k+", ms=9, mew=0.6)
     bx, by = BOARD_C
     ax.add_patch(Rectangle((ox + bx - GY_L / 2, oy + by - GY_W / 2), GY_L, GY_W, fill=False, lw=0.5, ec="#2a6f9a", ls="--"))
-    ax.add_patch(Rectangle((ox + SW_X_OUT - SW_BODY[0], oy - SW_BODY[1] / 2), SW_BODY[0], SW_BODY[1], fill=False, lw=0.5, ls="--"))
-    ax.text(ox, oy - W / 2 - 6, "Blue dashed: GY-291 (pads at the bottom edge). Black dashed: switch.", fontsize=6.3, ha="center")
+    if SWITCH_KIND == "slide":
+        ax.add_patch(Rectangle((ox + SW_X_OUT - SW_BODY[0], oy - SW_BODY[1] / 2), SW_BODY[0], SW_BODY[1], fill=False, lw=0.5, ls="--"))
+    ax.text(ox, oy - W / 2 - 6, "Blue dashed: GY-291 (pads at the bottom edge)." +
+            ("" if SWITCH_KIND == "rocker" else " Black dashed: switch."), fontsize=6.3, ha="center")
     ax.plot([30, 80], [40, 40], lw=1, color="k")
     for xx in (30, 80):
         ax.plot([xx, xx], [38.5, 41.5], lw=1, color="k")
@@ -395,7 +428,7 @@ def s7(pdf):
         "2.  Cut the outline out, glue it on the top face (glue stick), notch on the notch.\n"
         "3.  Centre-punch the 7 crosses: C, S1, S2, L1-L4.\n"
         "4.  Drill (sheet 2). Peel the paper off.\n"
-        "5.  A second copy helps to place the sensor and the switch.", size=6.5)
+        "5.  A second copy helps to place the sensor" + ("." if SWITCH_KIND == "rocker" else " and the switch."), size=6.5)
     rows = [["Hole", "x", "y", "Drill"]] + [[h[0], f"{h[1]:.2f}", f"{h[2]:.2f}", h[3]] for h in HOLES]
     table(ax, X, 140, rows, [14, 16, 16, 30], size=6.3)
     save_sheet(pdf, fig)
@@ -419,7 +452,10 @@ def s8(pdf):
     it.append((5, sensor().translate((0, 0, DZ["sensor"])), E.COL["sensor"], (-6, -6, BT + DZ["sensor"] + 1)))
     for i, w in enumerate(m25_nuts()):
         it.append((None, w.translate((0, 0, DZ["nut25"])), E.COL["screw"], (0, 0, 0)))
-    it.append((8, switch().translate((0, 0, DZ["switch"])), E.COL["switch"], (SW_X_OUT + 2, 0, BT + DZ["switch"] + 1.8)))
+    if SWITCH_KIND == "rocker":
+        it.append((8, switch().translate((0, 0, DZ["cap"])), E.COL["switch"], (RK_X_FACE + 3, RK_YC, RK_ZC + 4 + DZ["cap"])))
+    else:
+        it.append((8, switch().translate((0, 0, DZ["switch"])), E.COL["switch"], (SW_X_OUT + 2, 0, BT + DZ["switch"] + 1.8)))
     for i, p in enumerate(SP_PTS):
         it.append((2 if i == 2 else None, spacer(p).translate((0, 0, DZ["spacer"])), E.COL["spacer"], (p[0] + 3.5, p[1], BT + DZ["spacer"] + 2)))
     it.append((3, holder().translate((0, 0, DZ["holder"])), E.COL["holder"], (PLATE_L / 2, -2, PLATE_Z + 2 + DZ["holder"])))
@@ -471,6 +507,7 @@ def s8(pdf):
             ["5", "GY-291 ADXL345, header removed", "1", "bought", "6"],
             ["6", "LiPo 602030, 300 mAh", "1", "bought", "6"],
             ["7", "XIAO ESP32-C6", "1", "bought", "6"],
+            ["8", "Mini rocker KCD11, 2 tabs", "1", "bought", "5, 6"] if SWITCH_KIND == "rocker" else
             ["8", "Slide switch SS12D00G4", "1", "bought", "6, 7"],
             ["9", "M3 x 16 countersunk", "4", "ISO 10642", "4"],
             ["10", "M2 x 12 countersunk + nut", "2", "steel", "2"],
@@ -489,8 +526,10 @@ def s8(pdf):
     ax.imshow(sec, extent=(X + 58, X + 58 + w3 * s3, 32, 32 + h3 * s3), zorder=1, interpolation="none")
     ax.text(X + 58 + w3 * s3 / 2, 23, "Cut through the middle", fontsize=6.3, ha="center")
     ax.text(X, y - 3, "Order (details on sheet 6)", fontsize=7.5, weight="bold", va="top")
-    txt(ax, X, y - 9, "13 into 1  ->  5 on 1 with 10  ->  8 glued on 1  ->  2 + 3 with 9 and 11\n"
-                      "->  6 and 7 on 3  ->  test  ->  4 over it, 12 from the sides.", size=6.1)
+    txt(ax, X, y - 9, ("13 into 1  ->  5 on 1 with 10  ->  8 into 4  ->  2 + 3 with 9 and 11\n"
+                       "->  6 and 7 on 3  ->  test  ->  4 over it, 12 from the sides." if SWITCH_KIND == "rocker" else
+                       "13 into 1  ->  5 on 1 with 10  ->  8 glued on 1  ->  2 + 3 with 9 and 11\n"
+                       "->  6 and 7 on 3  ->  test  ->  4 over it, 12 from the sides."), size=6.1)
     fig.savefig(os.path.join(CHK, "assembly_sheet_v2.png"), dpi=170)
     save_sheet(pdf, fig)
 

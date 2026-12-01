@@ -16,11 +16,11 @@ This repo holds the **probe hardware** (CAD, drawings, printer files, the waterj
 
 | | |
 |---|---|
-| Size | **45 × 36 × 26.1 mm** |
+| Size | **45 × 36 × 33.1 mm** (26.1 with the small slide switch) |
 | Weight (estimate) | ≈ 67 g with the aluminium base · ≈ 49 g with the PLA bench base |
 | Sensor | ADXL345 (GY-291 board), 3 axes, 3200 samples/s, ±16 g, chip right over the stud |
 | Controller and radio | Seeed XIAO ESP32-C6, ESP-NOW (channel 1) |
-| Battery | LiPo 602030, 300 mAh, charged over USB-C, on/off slide switch |
+| Battery | LiPo 602030, 300 mAh, charged over USB-C, on/off mini rocker switch (KCD11) in the cap |
 | Mounting | 10-32 UNF stud (PCB 699B02 shaker, stud 081A08) or a magnet base with a 10-32 stud |
 | Screws | only M2 and M3 (plus one 10-32 set screw or nut for the stud) |
 

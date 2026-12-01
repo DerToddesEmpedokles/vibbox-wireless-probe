@@ -7,7 +7,7 @@ item,qty,part,use,notes
 5,1,GY-291 ADXL345 board,sensor,header removed; glued + 2 x M2
 6,1,LiPo 602030 3.7 V 300 mAh with protection board,battery,6 x 20 x 30 mm
 7,1,Seeed XIAO ESP32-C6,controller + radio + charger,
-8,1,Slide switch SS12D00G4 (4 mm lever),battery on/off,charges only when ON
+8,1,Mini rocker switch KCD11 (2 tabs; front 15 x 10 mm; hole 13.5 x 8.5),battery on/off; snaps into the cap,charges only when ON (option: slide switch SS12D00G4 with the 26.1 mm cap)
 9,4,M3 x 16 countersunk (ISO 10642 / DIN 7991),base > spacer > holder,
 10,2,M2 x 12 countersunk + M2 nut,sensor board > base,
 11,4,M3 hex nut (DIN 934),flush recesses on top of the holder,or M3 brass heat-set inserts later
