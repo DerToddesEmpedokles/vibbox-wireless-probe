@@ -1,7 +1,14 @@
-// VibBox wireless probe: XIAO ESP32-C6 + ADXL345 (sender)   v0.3
+// VibBox wireless probe: XIAO ESP32-C6 + ADXL345 (sender)   v0.4
 // Reads the ADXL345, records 4096 readings (1.3 seconds at 3200/s), and sends them to the
 // station ESP32 over ESP-NOW. The station tells it which packets went missing,
 // and the probe sends those again. Use vibbox_station_web_test on the other ESP32 (no change).
+//
+// New in v0.4:
+//  - tries 4 SPI speeds (4, 2, 1, 0.5 MHz) and keeps the fastest one that works with your wires
+//  - start-up check: chip ID, write test (SDA wire), gravity (about 1 g) and the chip's self-test
+//  - no sensor? it sends a SIMULATED signal (a 40 Hz wave) so you can test the radio link and
+//    the station page now. It looks for the sensor every 5 s and switches to real data by itself.
+//  - runs on the battery without the USB cable (it does not wait for the Serial Monitor)
 //
 // Arduino IDE: Tools > Board > esp32 > XIAO_ESP32C6 (needs the esp32 boards version 3.x).
 // Tools > USB CDC On Boot: Enabled. Serial Monitor at 115200.
@@ -17,6 +24,7 @@
 #include <esp_wifi.h>
 #include <esp_now.h>
 #include <esp_idf_version.h>
+#include <math.h>
 
 const int PIN_SCK = 19, PIN_MISO = 20, PIN_MOSI = 18, PIN_CS = 21;   // XIAO D8, D9, D10, D3
 const int PIN_LED = 15;           // XIAO ESP32-C6 user LED (lights when LOW)
@@ -26,7 +34,13 @@ const int N = 4096;               // readings per block
 const int PER_PKT = 40;           // readings per packet (40 x 3 axes x 2 bytes = 240 bytes)
 const int NPKT = (N + PER_PKT - 1) / PER_PKT;   // 103 packets per block
 
-SPISettings spiSet(4000000, MSBFIRST, SPI_MODE3);    // ADXL345: up to 5 MHz
+const bool SIMULATE_IF_NO_SENSOR = true;   // false: send nothing when there is no sensor
+const float SIM_FS = 3200.0f;              // simulated readings per second
+const float SIM_HZ = 40.0f;                // the simulated vibration: the station shows a peak here
+
+const uint32_t SPEEDS[] = {4000000, 2000000, 1000000, 500000};   // ADXL345: up to 5 MHz
+SPISettings spiSet(500000, MSBFIRST, SPI_MODE3);
+uint32_t spiHz = 0;
 
 // ---------------- packets (the station uses the same layout) ----------------
 #define MAGIC 0xB5
@@ -52,9 +66,13 @@ static_assert(sizeof(DataPkt) <= 250, "ESP-NOW packets are 250 bytes at most");
 
 int16_t buf[N][3];
 float fsSensor = 3200;
-int rangeG = 16;
 const uint16_t LSB_PER_G = 256;      // ADXL345 full resolution: 3.9 mg per step
 float captureOnce(int& late);
+
+enum Mode { MODE_REAL, MODE_SIM, MODE_NONE };
+Mode mode = MODE_NONE;
+int captureFails = 0;
+uint32_t lastSensorLook = 0;
 
 volatile bool stationNew = false;
 bool haveStation = false;
@@ -96,7 +114,7 @@ inline uint8_t fifoCount() {           // call inside a transaction
   return v;
 }
 
-inline void readSample(int16_t* xyz) {  // one reading out of the FIFO
+inline void readSample(int16_t* xyz) {  // one reading (out of the FIFO when it is on)
   uint8_t tx[7] = {0x32 | 0xC0, 0, 0, 0, 0, 0, 0};
   uint8_t rx[7];
   digitalWrite(PIN_CS, LOW);
@@ -108,18 +126,95 @@ inline void readSample(int16_t* xyz) {  // one reading out of the FIFO
   delayMicroseconds(5);                // the FIFO needs 5 us to move the next reading up
 }
 
-bool setupSensor() {
+bool idOk() {                          // chip ID right 10 times in a row (tests SCL, SDO, CS, power)
+  for (int i = 0; i < 10; i++) if (readReg(0x00) != 0xE5) return false;
+  return true;
+}
+
+bool writeOk() {                       // write a register and read it back (tests SDA)
+  bool ok = true;
+  const uint8_t tests[2] = {0x5A, 0xA5};
+  for (uint8_t v : tests) {
+    writeReg(0x1E, v);                 // OFSX: an offset register, safe to change
+    if (readReg(0x1E) != v) ok = false;
+  }
+  writeReg(0x1E, 0x00);
+  return ok;
+}
+
+void average(float* m, int n) {        // average of n readings at 100 readings/s
+  m[0] = m[1] = m[2] = 0;
+  int16_t v[3];
+  for (int i = 0; i < n; i++) {
+    delay(12);
+    SPI.beginTransaction(spiSet);
+    readSample(v);
+    SPI.endTransaction();
+    for (int a = 0; a < 3; a++) m[a] += v[a];
+  }
+  for (int a = 0; a < 3; a++) m[a] /= n;
+}
+
+void selfCheck() {                     // keep the probe still for 1 second
+  writeReg(0x2D, 0x00);
+  writeReg(0x38, 0x00);                // FIFO off
+  writeReg(0x2C, 0x0A);                // 100 readings per second
+  writeReg(0x31, 0x0B);
+  writeReg(0x2D, 0x08);                // measure
+  delay(100);
+  float a[3], b[3];
+  average(a, 20);
+  float g = sqrtf(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]) / LSB_PER_G;
+  bool gOk = g > 0.8f && g < 1.2f;
+  Serial.printf("  Gravity: x %.2f  y %.2f  z %.2f g, total %.2f g: %s\n",
+                a[0] / LSB_PER_G, a[1] / LSB_PER_G, a[2] / LSB_PER_G, g,
+                gOk ? "OK" : "looks wrong (should be about 1.00)");
+  writeReg(0x31, 0x8B);                // self-test on: the chip pushes its own mass
+  delay(100);
+  average(b, 20);
+  writeReg(0x31, 0x0B);                // self-test off
+  delay(50);
+  float dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+  bool stOk = dx > 30 && dy < -30 && dz > 40;
+  Serial.printf("  Self-test: x %+.0f  y %+.0f  z %+.0f steps: %s\n", dx, dy, dz,
+                stOk ? "PASSED (the chip works)" : "not clear (keep it still; if this repeats, the chip may be damaged)");
+}
+
+// Find the sensor, pick the SPI speed, start 3200 readings/s. loud = print the details.
+bool sensorStart(bool loud) {
   pinMode(PIN_CS, OUTPUT);
   digitalWrite(PIN_CS, HIGH);
-  SPI.begin(PIN_SCK, PIN_MISO, PIN_MOSI, -1);
-  delay(50);
-  writeReg(0x31, 0x0B);                // 4-wire SPI, full resolution, +-16 g (256 per g)
-  uint8_t id = readReg(0x00);
-  bool ok = (id == 0xE5);
-  Serial.printf("ADXL345 chip ID 0x%02X: %s\n", id, ok ? "OK" : "not answering (check the 6 wires)");
-  if (!ok) return false;
-  rangeG = 16;
+  spiHz = 0;
+  uint8_t firstId = 0;
+  bool idSeen = false, writeBad = false;
+  for (uint32_t hz : SPEEDS) {
+    spiSet = SPISettings(hz, MSBFIRST, SPI_MODE3);
+    writeReg(0x31, 0x0B);              // 4-wire SPI, full resolution, +-16 g (256 per g)
+    uint8_t id = readReg(0x00);
+    if (hz == SPEEDS[0]) firstId = id;
+    if (!idOk()) continue;
+    idSeen = true;
+    if (!writeOk()) { writeBad = true; continue; }
+    spiHz = hz;
+    break;
+  }
+  if (!spiHz) {
+    spiSet = SPISettings(500000, MSBFIRST, SPI_MODE3);
+    if (loud) {
+      if (idSeen && writeBad)
+        Serial.println("ADXL345 answers, but it cannot be written to: check the SDA wire (D10).");
+      else
+        Serial.printf("ADXL345 not answering (chip ID 0x%02X, should be 0xE5).\n"
+                      "  0x00 or 0xFF: no answer. Check VCC, GND, CS (D3), SCL (D8), SDO (D9).\n", firstId);
+    }
+    return false;
+  }
+  if (loud) {
+    Serial.printf("ADXL345 found (chip ID 0xE5), SPI at %.1f MHz\n", spiHz / 1e6);
+    selfCheck();
+  }
   writeReg(0x2D, 0x00);                // standby while setting up
+  writeReg(0x31, 0x0B);
   writeReg(0x2C, 0x0F);                // 3200 readings per second
   writeReg(0x38, 0x00);                // FIFO off (empties it)
   writeReg(0x38, 0x80);                // FIFO on, stream mode
@@ -127,8 +222,12 @@ bool setupSensor() {
   delay(50);
   int late = 0;
   float r = captureOnce(late);
-  Serial.printf("  %.1f readings per second%s\n", r, late ? " (FIFO overflowed)" : "");
-  if (r > 500) fsSensor = r;
+  if (r < 500) {
+    if (loud) Serial.println("  The sensor answers but gives no readings. Press RESET to try again.");
+    return false;
+  }
+  fsSensor = r;
+  if (loud) Serial.printf("  %.1f readings per second%s\n", r, late ? " (FIFO overflowed)" : "");
   return true;
 }
 
@@ -179,6 +278,47 @@ float capture(int& late) {
   return fs;
 }
 
+// ---------------- simulated signal (no sensor) ----------------
+// x: 0.5 g at 40 Hz, y: 0.2 g at 120 Hz, z: 1 g (gravity) + 0.1 g at 40 Hz, plus a little noise.
+uint32_t rng = 12345;
+double simCycles = 0;                  // where the 40 Hz wave is, in turns (0..1)
+
+float noise() {                        // -0.5 .. 0.5
+  rng = rng * 1664525u + 1013904223u;
+  return ((rng >> 8) & 0xFFFF) / 65535.0f - 0.5f;
+}
+
+float simulate() {
+  uint32_t t0 = millis();
+  for (int i = 0; i < N; i++) {
+    float w = (float)(2.0 * PI * (simCycles + i * (double)SIM_HZ / SIM_FS));
+    float x = 0.50f * sinf(w) + 0.02f * noise();
+    float y = 0.20f * sinf(3 * w + 0.5f) + 0.02f * noise();
+    float z = 1.00f + 0.10f * sinf(w) + 0.02f * noise();
+    buf[i][0] = (int16_t)lroundf(x * LSB_PER_G);
+    buf[i][1] = (int16_t)lroundf(y * LSB_PER_G);
+    buf[i][2] = (int16_t)lroundf(z * LSB_PER_G);
+  }
+  simCycles = fmod(simCycles + N * (double)SIM_HZ / SIM_FS, 1.0);
+  uint32_t need = (uint32_t)(N * 1000.0f / SIM_FS);    // as long as a real recording takes
+  while (millis() - t0 < need) delay(5);
+  return SIM_FS;
+}
+
+void lookForSensor() {                 // while simulating: is the sensor there now?
+  if (millis() - lastSensorLook < 5000) return;
+  lastSensorLook = millis();
+  spiSet = SPISettings(500000, MSBFIRST, SPI_MODE3);
+  writeReg(0x31, 0x0B);
+  if (readReg(0x00) != 0xE5) return;
+  Serial.println("The sensor answered! Checking it...");
+  if (sensorStart(true)) {
+    mode = MODE_REAL;
+    captureFails = 0;
+    Serial.println("Now sending REAL data.");
+  }
+}
+
 // ---------------- ESP-NOW ----------------
 void handlePacket(const uint8_t* mac, const uint8_t* data, int len) {
   if (len < 2 || data[0] != MAGIC) return;
@@ -225,18 +365,38 @@ void printMac(const uint8_t* m) {
   Serial.printf("%02X:%02X:%02X:%02X:%02X:%02X", m[0], m[1], m[2], m[3], m[4], m[5]);
 }
 
+const char* modeName() {
+  return mode == MODE_REAL ? "REAL" : mode == MODE_SIM ? "SIMULATED" : "NO SENSOR";
+}
+
 void setup() {
   Serial.begin(115200);
-  delay(300);
+#if ARDUINO_USB_CDC_ON_BOOT
+  Serial.setTxTimeoutMs(0);             // on battery (no USB): never wait for the Serial Monitor
+#endif
   pinMode(PIN_LED, OUTPUT);
   digitalWrite(PIN_LED, HIGH);
   pinMode(PIN_RF_ENABLE, OUTPUT);
   digitalWrite(PIN_RF_ENABLE, LOW);
   pinMode(PIN_RF_ANT, OUTPUT);
   digitalWrite(PIN_RF_ANT, LOW);        // LOW = built-in antenna, HIGH = U.FL connector
-  delay(1500);                          // time for the USB serial to connect
-  Serial.println("\nVibBox wireless probe: XIAO ESP32-C6 + ADXL345 v0.3");
-  if (!setupSensor()) Serial.println("Carrying on: the station will still see the link.");
+  delay(1800);                          // time for the USB serial to connect
+  Serial.println("\nVibBox wireless probe: XIAO ESP32-C6 + ADXL345 v0.4");
+
+  pinMode(PIN_CS, OUTPUT);
+  digitalWrite(PIN_CS, HIGH);
+  SPI.begin(PIN_SCK, PIN_MISO, PIN_MOSI, -1);
+  delay(50);
+  if (sensorStart(true)) mode = MODE_REAL;
+  else if (SIMULATE_IF_NO_SENSOR) {
+    mode = MODE_SIM;
+    Serial.printf("No sensor: sending a SIMULATED %.0f Hz signal to test the radio link.\n"
+                  "  (Looking for the sensor again every 5 s.)\n", SIM_HZ);
+  } else {
+    mode = MODE_NONE;
+    Serial.println("No sensor: nothing will be sent (SIMULATE_IF_NO_SENSOR is false).");
+  }
+  lastSensorLook = millis();
 
   WiFi.mode(WIFI_STA);
   WiFi.disconnect();
@@ -264,17 +424,44 @@ void loop() {
     printMac(stationMac);
     Serial.println();
   }
+  if (mode != MODE_REAL) lookForSensor();
   if (!haveStation) {
     static uint32_t t = 0;
-    if (millis() - t > 2000) { t = millis(); Serial.println("Waiting for the station (is it on and running the station test?)"); }
+    digitalWrite(PIN_LED, (millis() % 1000) < 50 ? LOW : HIGH);   // short blink: waiting
+    if (millis() - t > 2000) {
+      t = millis();
+      Serial.printf("[%s] Waiting for the station (is it on and running the station test?)\n", modeName());
+    }
     delay(10);
     return;
   }
+  digitalWrite(PIN_LED, HIGH);
 
-  // 1. record one block
+  // 1. record one block (or make a simulated one)
   int late = 0;
-  float fs = capture(late);
-  if (fs <= 0) { Serial.println("The sensor stopped answering. Check the 6 wires."); delay(1000); return; }
+  float fs = 0;
+  if (mode == MODE_REAL) {
+    fs = capture(late);
+    if (fs <= 0) {
+      captureFails++;
+      Serial.println("The sensor stopped answering. Check the 6 wires.");
+      if (captureFails >= 3 && SIMULATE_IF_NO_SENSOR) {
+        mode = MODE_SIM;
+        lastSensorLook = millis();
+        Serial.println("Switching to SIMULATED data until the sensor answers again.");
+      }
+      delay(500);
+      return;
+    }
+    captureFails = 0;
+  } else if (mode == MODE_SIM) {
+    fs = simulate();
+  } else {
+    static uint32_t t = 0;
+    if (millis() - t > 5000) { t = millis(); Serial.println("[NO SENSOR] Nothing to send."); }
+    delay(10);
+    return;
+  }
   blockId++;
   digitalWrite(PIN_LED, LOW);
 
@@ -325,8 +512,8 @@ void loop() {
   totalResent += resent;
   if (ok) blocksOk++; else blocksFailed++;
 
-  Serial.printf("Block %u: %s | %.0f readings/s%s | sent in %lu ms | lost %d of %d, resent %d\n",
-                blockId, ok ? "station got it all" : "NOT complete (no answer from station)", fs,
+  Serial.printf("[%s] Block %u: %s | %.0f readings/s%s | sent in %lu ms | lost %d of %d, resent %d\n",
+                modeName(), blockId, ok ? "station got it all" : "NOT complete (no answer from station)", fs,
                 late ? " (FIFO overflowed)" : "", (unsigned long)tDone, lostFirst < 0 ? 0 : lostFirst, NPKT, resent);
   Serial.printf("   RMS x %.4f  y %.4f  z %.4f g   | so far: %lu ok, %lu failed\n",
                 info.rms[0], info.rms[1], info.rms[2], (unsigned long)blocksOk, (unsigned long)blocksFailed);

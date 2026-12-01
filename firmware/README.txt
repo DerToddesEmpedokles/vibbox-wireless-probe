@@ -1,4 +1,4 @@
-VibBox wireless test (ESP-NOW), v0.3  -  results on a web page
+VibBox wireless test (ESP-NOW), v0.4  -  results on a web page
 ==============================================================
 
 Upload one sketch to each ESP32:
@@ -7,6 +7,10 @@ Upload one sketch to each ESP32:
   vibbox_probe_adxl345_test -> the probe ESP32 with the ADXL345 (for the built probe).
                               Same pins: VCC->3V3 GND->GND CS->D5 SCL->D18 SDA->D23 SDO->D19
                               It reads 3200 times a second, so one block is about 1.3 s.
+  vibbox_probe_xiao_c6     -> the wireless probe: XIAO ESP32-C6 + ADXL345 (v0.4).
+                              Board XIAO_ESP32C6, USB CDC On Boot: Enabled.
+                              No sensor answering? It sends a SIMULATED 40 Hz wave so you can
+                              test the radio link and the page. It switches to real data by itself.
   (vibbox_station_test is the old Serial Monitor version. You don't need it.)
 
 Quick sensor checks (no station needed, Serial Monitor 115200):
@@ -14,6 +18,8 @@ Quick sensor checks (no station needed, Serial Monitor 115200):
                               Flat, chip up: Z about +1.00. It picks the pins for the board you choose.
   xiao_adxl345_wire_finder -> XIAO ESP32-C6: if the chip ID is 0x00 or 0xFF, it tries every way
                               the 4 signal wires could be plugged in and tells you which wire is wrong.
+  xiao_adxl345_doctor      -> XIAO ESP32-C6: pin check, SPI at 3 speeds, slow hand-made SPI, I2C.
+  xiao_adxl345_doctor2     -> XIAO ESP32-C6: 4-wire SPI, 3-wire SPI and an I2C scan, with a verdict.
   Header pins only pushed into the XIAO (not soldered) do not connect: chip ID 0x00.
 
 MPU wiring on the probe ESP32 (same pins as the VibBox v1.4 box):
