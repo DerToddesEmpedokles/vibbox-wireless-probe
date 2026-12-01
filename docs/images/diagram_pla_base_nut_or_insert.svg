@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif" width="680" height="396" viewBox="0 0 680 396" role="img"><defs><marker id="a-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-coral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#D85A30" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect width="680" height="396" fill="#FFFFFF"/><title>PLA base section: nut or brass insert waiting for the shaker stud</title><desc>Top: the PLA base cut in half. A 10-32 nut sits in a pocket on a 1.5 mm floor, Kapton tape and epoxy above it, the sensor glued on top. The shaker stud comes up through the floor and screws into the nut. Bottom: the same base with a 10-32 brass insert in a round hole in the same place instead of the nut.</desc>
+
+<g transform="translate(0,-104)">
+<text font-size="12" fill="#5F5E5A" x="100" y="128" text-anchor="middle" dominant-baseline="middle">turn the whole probe by hand</text>
+<path d="M 66 158 Q 100 136 134 158" stroke="#5F5E5A" stroke-width="1.5" fill="none" marker-end="url(#a-gray)"/>
+<rect fill="#B4B2A9" stroke="#444441" x="170" y="166" width="20" height="6" rx="1" stroke-width="0.5"/>
+<rect fill="#FFFFFF" stroke="#888780" x="80" y="172" width="200" height="13" rx="2" stroke-width="0.5"/>
+<rect fill="#E1F5EE" stroke="#0F6E56" x="60" y="186" width="240" height="64" rx="3" stroke-width="0.5"/>
+<rect fill="#FAEEDA" stroke="#854F0B" x="141" y="186" width="78" height="26" stroke-width="0.5"/>
+<rect fill="#B4B2A9" stroke="#444441" x="142" y="213" width="76" height="25" rx="1" stroke-width="0.8"/>
+<line x1="141" y1="212.5" x2="219" y2="212.5" stroke="#D85A30" stroke-width="2"/>
+<rect fill="#B4B2A9" stroke="#444441" x="161" y="214" width="38" height="36" stroke-width="0.8"/>
+<rect fill="#FFFFFF" stroke="#888780" x="40" y="250" width="280" height="60" rx="3" stroke-width="0.5"/>
+<rect x="154" y="250" width="52" height="40" fill="none" stroke="#5F5E5A" stroke-width="1" stroke-dasharray="4 3"/>
+<text font-size="12" fill="#5F5E5A" x="90" y="282" text-anchor="middle" dominant-baseline="middle">shaker</text>
+<line stroke="#888780" stroke-width="0.6" stroke-dasharray="3 3" fill="none" x1="280" y1="179" x2="330" y2="179"/><text font-size="12" fill="#5F5E5A" x="336" y="179" dominant-baseline="middle">GY-291 sensor, glued on top</text>
+<line stroke="#888780" stroke-width="0.6" stroke-dasharray="3 3" fill="none" x1="219" y1="199" x2="330" y2="199"/><text font-size="12" fill="#5F5E5A" x="336" y="199" dominant-baseline="middle">epoxy fills the pocket (locks the nut)</text>
+<line stroke="#888780" stroke-width="0.6" stroke-dasharray="3 3" fill="none" x1="219" y1="213" x2="330" y2="218"/><text font-size="12" fill="#5F5E5A" x="336" y="218" dominant-baseline="middle">Kapton tape (no glue in the thread)</text>
+<line stroke="#888780" stroke-width="0.6" stroke-dasharray="3 3" fill="none" x1="218" y1="228" x2="330" y2="237"/><text font-size="14" fill="#2C2C2A" x="336" y="237" dominant-baseline="middle">10-32 nut (not M5): waits here, in first</text>
+<line stroke="#888780" stroke-width="0.6" stroke-dasharray="3 3" fill="none" x1="300" y1="245" x2="330" y2="256"/><text font-size="12" fill="#5F5E5A" x="336" y="256" dominant-baseline="middle">1.5 mm floor, stud passes through</text>
+<line stroke="#888780" stroke-width="0.6" stroke-dasharray="3 3" fill="none" x1="206" y1="280" x2="330" y2="280"/><text font-size="12" fill="#5F5E5A" x="336" y="280" dominant-baseline="middle">stud 081A08: 1/4-28 end in the shaker,</text>
+<text font-size="12" fill="#5F5E5A" x="336" y="296" dominant-baseline="middle">10-32 end up into the nut</text>
+<line x1="40" y1="340" x2="640" y2="340" stroke="#B4B2A9" stroke-width="0.5" stroke-dasharray="3 4"/>
+<text font-size="14" font-weight="bold" fill="#2C2C2A" x="60" y="362" dominant-baseline="middle">Or: brass insert, same place (needs the insert version of the base)</text>
+<rect fill="#FFFFFF" stroke="#888780" x="80" y="372" width="200" height="13" rx="2" stroke-width="0.5"/>
+<rect fill="#E1F5EE" stroke="#0F6E56" x="60" y="386" width="240" height="64" rx="3" stroke-width="0.5"/>
+<rect fill="#B4B2A9" stroke="#444441" x="152" y="386" width="56" height="52" rx="1" stroke-width="0.8"/>
+<line x1="152" y1="399" x2="208" y2="399" stroke="#5F5E5A" stroke-width="0.8"/>
+<line x1="152" y1="412" x2="208" y2="412" stroke="#5F5E5A" stroke-width="0.8"/>
+<line x1="152" y1="425" x2="208" y2="425" stroke="#5F5E5A" stroke-width="0.8"/>
+<rect fill="#B4B2A9" stroke="#444441" x="161" y="414" width="38" height="36" stroke-width="0.8"/>
+<rect fill="#FFFFFF" stroke="#888780" x="40" y="450" width="280" height="36" rx="3" stroke-width="0.5"/>
+<text font-size="12" fill="#5F5E5A" x="90" y="468" text-anchor="middle" dominant-baseline="middle">shaker</text>
+<line stroke="#888780" stroke-width="0.6" stroke-dasharray="3 3" fill="none" x1="208" y1="400" x2="330" y2="400"/><text font-size="14" fill="#2C2C2A" x="336" y="400" dominant-baseline="middle">10-32 brass insert: waits here</text>
+<text font-size="12" fill="#5F5E5A" x="336" y="418" dominant-baseline="middle">round hole, pressed in with a hot iron</text>
+<line stroke="#888780" stroke-width="0.6" stroke-dasharray="3 3" fill="none" x1="199" y1="440" x2="330" y2="442"/><text font-size="12" fill="#5F5E5A" x="336" y="442" dominant-baseline="middle">same stud screws in, no epoxy needed</text>
+</g>
+</svg>

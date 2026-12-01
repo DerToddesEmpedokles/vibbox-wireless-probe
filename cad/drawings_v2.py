@@ -14,7 +14,7 @@ import export_render_v2 as E
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # .../vibbox_v2_aluminium
 OUT = os.path.join(ROOT, "drawings")
 CHK = os.path.join(ROOT, "docs", "images")
-DATE = "2026-11-30"
+DATE = "2026-12-01"
 NS = 8
 RED = "#c00000"
 plt.rcParams["font.family"] = "DejaVu Sans"
@@ -196,10 +196,11 @@ def s3(pdf):
                     "Holes print at size: S1 S2 2.4, L1-L4 3.4, countersinks below.", size=6)
     ax.text(X, 176, "Nut", fontsize=7.5, weight="bold", va="top")
     txt(ax, X, 170,
-        "1.  Drop the 10-32 nut into the hex pocket, flat on the floor.\n"
+        "Do this FIRST, before the sensor goes on. 10-32 UNF nut, not M5.\n"
+        "1.  Drop the nut into the hex pocket, flat on the floor (the hex stops it turning).\n"
         "2.  Kapton tape over the nut (keeps glue out of the thread).\n"
-        "3.  Fill the pocket with 5-min epoxy, flush. Scrape flat.\n"
-        "4.  The stud reaches about 2.3 mm into the nut: screw gently, hand tight.", size=6)
+        "3.  Fill the pocket with 5-min epoxy, flush. Scrape flat (locks the nut).\n"
+        "4.  The stud comes up through the floor into the nut: turn the probe, hand tight.", size=6)
     ax.add_patch(FancyBboxPatch((X, 120), 132, 18, boxstyle="round,pad=0.5", fc="#fff4e5", ec="#d08000", lw=0.6))
     txt(ax, X + 2, 136.5,
         "Plastic is soft and slowly squashes: no calibration on this base.\n"
@@ -270,7 +271,7 @@ def s5(pdf):
     # top view with engraving
     tx, ty = 75, 150
     D.draw_faces(ax, D.section(c, "xy", CAP_TOP - 0.25), tx, ty, s, fc="#eeeeee", lw=0.5)
-    ax.text(tx, ty - s * W / 2 - 6, "Top: axes, name, charge sign, switch ON / OFF, engraved 0.5 deep", fontsize=6.3, ha="center")
+    ax.text(tx, ty - s * W / 2 - 6, "Top: small X / Y / Z key and a charge sign, engraved 0.5 deep", fontsize=6.3, ha="center")
     # view from +y (USB side): x horizontal (seen from +y, +x is to the left)
     vx, vy = 75, 62
     ax.add_patch(Rectangle((vx - s * L / 2, vy), s * L, s * H, fill=False, lw=0.8))
@@ -303,7 +304,7 @@ def s5(pdf):
             ["M2 slot", "-x wall, y = 3", "2.4 x 3.4 (slot = cap sits flat)"],
             ["M2 slot", "+x wall, y = -7", "2.4 x 3.4"],
             ["M2 slot", "+y wall, x = -10", "2.4 x 3.4"],
-            ["engraving", "top", "X Y Z, USB-C, ON / OFF, note, 0.5 deep"]]
+            ["engraving", "top", "X Y Z key + charge sign, 0.5 deep"]]
     y = table(ax, X, 190, rows, [22, 34, 56], size=5.9)
     ax.text(X, y - 4, "Print", fontsize=7.5, weight="bold", va="top")
     txt(ax, X, y - 10,
@@ -314,9 +315,9 @@ def s5(pdf):
         "one way, and the engraved X / Y always match the sensor.", size=6)
     ax.text(X, y - 46, "Top engraving", fontsize=7.5, weight="bold", va="top")
     txt(ax, X, y - 52,
-        "X / Y / Z arrows = the sensor axes. Lightning + USB-C over the\n"
-        "charging port. Arrow at the switch: lever toward the USB side = ON.\n"
-        "\"switch ON to charge\": the switch also cuts the charging path.\n"
+        "Minimal: the X / Y / Z key = the sensor axes, and a lightning sign\n"
+        "over the USB-C port. No holes: the cap stays closed (no vent needed).\n"
+        "Switch: lever toward the USB side = ON. Charge with the switch ON.\n"
         "Angle on a stud: the long sides are parallel to X. Read the angle\n"
         "between the shaft and a long side (protractor or phone angle app)\n"
         "and type it on the page. On a magnet, turn X along the shaft (0\u00b0).", size=6)

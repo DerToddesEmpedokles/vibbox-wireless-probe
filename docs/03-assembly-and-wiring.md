@@ -28,8 +28,8 @@ Electronics: XIAO ESP32-C6, GY-291 ADXL345, LiPo 602030 (300 mAh, with protectio
 | SDO | D9 (GPIO20, MISO) |
 
 - **Battery:** LiPo red → slide switch → **BAT+** (pad under the XIAO). LiPo black → **BAT−**. Never to 5V or 3V3, and check the + / − marks on the pads.
-- The **slide switch** is the battery on/off. The XIAO has no power switch and the LiPo has no plug, so without it the probe is always on. **The battery charges only with the switch ON** (engraved on the cap).
-- **Which switch pins:** the middle pin and the outer pin on the **USB side (+y)**, so the lever toward the USB side = ON, as the cap arrow shows. Check before closing: USB unplugged, run [`adxl345_live_test`](../firmware/adxl345_live_test), slide to ON: the XIAO LED blinks once a second. If it only runs in the OFF position, move the wire to the other outer pin.
+- The **slide switch** is the battery on/off. The XIAO has no power switch and the LiPo has no plug, so without it the probe is always on. **The battery charges only with the switch ON.**
+- **Which switch pins:** the middle pin and the outer pin on the **USB side (+y)**, so the lever toward the USB side = ON. Check before closing: USB unplugged, run [`adxl345_live_test`](../firmware/adxl345_live_test), slide to ON: the XIAO LED blinks once a second. If it only runs in the OFF position, move the wire to the other outer pin.
 - Sensor wires go up through the **wire hole** in the holder (lower right). Switch wires go up through the **window under the XIAO**, where the BAT pads face down.
 - Use thin silicone wire, about 6 cm, and put a dab of epoxy on every joint (vibration).
 
@@ -42,6 +42,10 @@ Electronics: XIAO ESP32-C6, GY-291 ADXL345, LiPo 602030 (300 mAh, with protectio
 3. Kapton tape on the base top (poke the S1/S2 holes through). Thin hard epoxy. Board on top: pads toward −y, holes over S1/S2, so **the chip sits over the centre hole**. 2 × M2 × 12 from below, nuts on top, snug. Let it cure for 24 h.
 4. **Switch:** solder 2 wires, shorten the pins, and epoxy it on the base at +x, lever pointing out (outline on sheet 7).
 5. Sensor wires up through the wire hole, switch wires up through the XIAO window. Then the 4 spacers and the holder on top. **Nut first:** drop an M3 nut into each hex recess on top of the holder (a strip of tape over them stops them falling out). Then **4 × M3 × 16 from below** and turn the **bolt**: the nut can't turn in its hex, so it pulls itself down. The bolt ends flush with the top on purpose (the battery and the XIAO sit over the nuts), so a nut can't be started on it afterwards. Nut won't go in? Press it in with a warm soldering iron tip for 2 s.
+
+   ![One corner: nut first, turn the bolt](images/diagram_m3_corner_nut_first.svg)
+
+   Later option: M3 brass heat-set inserts pressed into the holder instead of the nuts, so there is nothing to hold. The plate is 4 mm thick, so the insert can be at most 4 mm long; send its size and the holder gets matching holes.
 6. **Battery** on foam tape on the left half, wire end toward −y. Join red to the switch wire.
 7. **XIAO:** solder the sensor wires and BAT+ / BAT−. Foam tape (kept off the BAT pads), push it against the stop, USB-C at the +y wall.
 8. Flash [`firmware/vibbox_probe_xiao_c6`](../firmware/vibbox_probe_xiao_c6) and test with [`vibbox_station_web_test`](../firmware/vibbox_station_web_test) **before closing**.

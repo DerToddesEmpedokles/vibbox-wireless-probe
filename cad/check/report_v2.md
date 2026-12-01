@@ -68,14 +68,14 @@
 | thin rib between battery and XIAO | PASS | 0.8 mm wide (min 0.8 for a 0.4 nozzle) |
 | base_PLA: one valid solid | PASS | 1 solid, 11.85 cm3 |
 | holder: one valid solid | PASS | 1 solid, 3.07 cm3 |
-| cap: one valid solid | PASS | 1 solid, 7.69 cm3 |
+| cap: one valid solid | PASS | 1 solid, 7.74 cm3 |
 | spacer: one valid solid | PASS | 1 solid, 0.12 cm3 |
 
 ## 6 Mass
 
 | Check | Result | Detail |
 |---|---|---|
-| aluminium base, all parts | PASS | 66 g (shaker 699B02 max 250 g) |
+| aluminium base, all parts | PASS | 67 g (shaker 699B02 max 250 g) |
 | PLA base, all parts | PASS | 49 g |
 | overall size | PASS | 45 x 36 x 26.1 mm |
 

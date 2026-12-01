@@ -210,7 +210,8 @@ def cap():
     return c
 
 
-TRIAD_O = (-12.0, -3.0)     # where the X / Y arrows start (top view)
+TRIAD_O = (-15.5, -10.5)    # small axis key in the lower left corner (top view)
+TRIAD_K = 0.8               # size of the key (1.0 = the old 11 mm arrows)
 
 
 def engr_text(txt, size, x, y):
@@ -219,39 +220,27 @@ def engr_text(txt, size, x, y):
 
 
 def engraving_items():
-    """Top engraving, 0.5 deep: list of (name, solid). Names are used by the layout check."""
+    """Minimal top engraving, 0.5 deep: the X / Y / Z key and a charge sign over the USB-C port.
+    Returns (name, solid) pairs; the names are used by the layout check."""
     z = CAP_TOP - ENGR
     h = ENGR + 0.1
-    it = []
-    # axis triad: X along +x, Y along +y, Z = circle with dot (out of the top)
+    k = TRIAD_K
     ox, oy = TRIAD_O
-    tri = boxp(ox + 2.4, ox + 8.0, oy - 0.5, oy + 0.5, z, CAP_TOP + 0.1)
-    tri = tri.union(W0(z).polyline([(ox + 8.0, oy - 1.9), (ox + 11.0, oy), (ox + 8.0, oy + 1.9)]).close().extrude(h))
-    tri = tri.union(boxp(ox - 0.5, ox + 0.5, oy + 2.4, oy + 8.0, z, CAP_TOP + 0.1))
-    tri = tri.union(W0(z).polyline([(ox - 1.9, oy + 8.0), (ox, oy + 11.0), (ox + 1.9, oy + 8.0)]).close().extrude(h))
-    tri = tri.union(W0(z).center(ox, oy).circle(2.0).circle(1.4).extrude(h))
-    tri = tri.union(W0(z).center(ox, oy).circle(0.6).extrude(h))
-    it.append(("triad", tri))
-    it.append(("X", engr_text("X", 3.4, ox + 9.6, oy + 3.7)))
-    it.append(("Y", engr_text("Y", 3.4, ox + 3.7, oy + 9.6)))
-    it.append(("Z", engr_text("Z", 3.4, ox - 3.7, oy - 3.7)))
-    # name
-    it.append(("name", engr_text("VibBox", 3.6, -12.0, 13.6)))
-    # charging: lightning sign + USB-C, right above the USB-C window (+y wall)
-    bx, by = USB_XC - 6.6, 13.6
-    bolt = [(bx + 0.5, by + 2.6), (bx - 1.5, by - 0.3), (bx - 0.1, by - 0.3), (bx - 0.5, by - 2.6),
-            (bx + 1.5, by + 0.5), (bx + 0.1, by + 0.5)]
-    it.append(("bolt", W0(z).polyline(bolt).close().extrude(h)))
-    it.append(("USB-C", engr_text("USB-C", 3.4, USB_XC + 1.4, by)))
-    # switch (+x wall): lever toward the USB side = ON
-    sx = 17.6
-    arr = boxp(sx - 0.35, sx + 0.35, -3.2, 2.2, z, CAP_TOP + 0.1)
-    arr = arr.union(W0(z).polyline([(sx - 1.5, 2.2), (sx, 4.2), (sx + 1.5, 2.2)]).close().extrude(h))
-    it.append(("switch arrow", arr))
-    it.append(("ON", engr_text("ON", 3.2, sx, 6.6)))
-    it.append(("OFF", engr_text("OFF", 3.2, sx, -6.2)))
-    # the one rule people forget
-    it.append(("note", engr_text("switch ON to charge", 3.0, -1.0, -13.6)))
+    w = 0.5 * max(k, 0.8)                     # half width of the arrow shafts (>= 0.8 mm groove)
+    tri = boxp(ox + 2.4 * k, ox + 8.0 * k, oy - w, oy + w, z, CAP_TOP + 0.1)
+    tri = tri.union(W0(z).polyline([(ox + 8.0 * k, oy - 1.9 * k), (ox + 11.0 * k, oy), (ox + 8.0 * k, oy + 1.9 * k)]).close().extrude(h))
+    tri = tri.union(boxp(ox - w, ox + w, oy + 2.4 * k, oy + 8.0 * k, z, CAP_TOP + 0.1))
+    tri = tri.union(W0(z).polyline([(ox - 1.9 * k, oy + 8.0 * k), (ox, oy + 11.0 * k), (ox + 1.9 * k, oy + 8.0 * k)]).close().extrude(h))
+    tri = tri.union(W0(z).center(ox, oy).circle(2.0 * k).circle(2.0 * k - 0.7).extrude(h))
+    tri = tri.union(W0(z).center(ox, oy).circle(0.7).extrude(h))
+    it = [("triad", tri),
+          ("X", engr_text("X", 3.0, ox + 9.4 * k, oy + 3.4)),
+          ("Y", engr_text("Y", 3.0, ox + 3.4, oy + 9.4 * k)),
+          ("Z", engr_text("Z", 3.0, ox - 3.3, oy - 3.3))]
+    # charge sign right above the USB-C window (+y wall)
+    bx, by, kb = USB_XC, 14.4, 0.8
+    bolt = [(0.5, 2.6), (-1.5, -0.3), (-0.1, -0.3), (-0.5, -2.6), (1.5, 0.5), (0.1, 0.5)]
+    it.append(("bolt", W0(z).polyline([(bx + kb * x, by + kb * y) for x, y in bolt]).close().extrude(h)))
     return it
 
 

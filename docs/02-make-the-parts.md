@@ -45,7 +45,18 @@ Origin = stud axis. +y points to the USB-C side, which the small R1 notch in the
 
 ![Sheet 3: PLA base](images/sheet-3.png)
 
-Same holes as the aluminium base. The centre has a hex pocket for a **10-32 nut**: drop the nut in, put Kapton tape over it, fill the pocket with 5-min epoxy, and scrape it flat. The stud reaches only about 2.3 mm into the nut, so screw it in gently.
+Same holes as the aluminium base. Printed plastic can't hold a thread, so the centre has a hex pocket for a **10-32 UNF nut** (not M5: the shaker stud's 10-32 end only cross-threads in an M5 nut). Do this **first**, before the sensor goes on:
+
+1. Drop the nut into the hex pocket, flat on the floor. The hex stops it turning.
+2. Kapton tape over the nut, so no glue gets into its thread.
+3. Fill the pocket with 5-min epoxy, flush, and scrape it flat. The epoxy only locks the nut; the grip comes from its thread.
+4. Later the stud comes up through the floor into the nut: turn the whole probe by hand, hand tight.
+
+![PLA base: the nut waits for the stud](images/diagram_pla_base_nut_or_insert.svg)
+
+The thin hard epoxy and the Kapton film don't damp the signal in our band (up to 1.6 kHz); soft or thick layers would. The weak part here is the PLA itself, which is why this base is for bench tests only.
+
+**Brass insert instead of the nut (later):** a 10-32 heat-set insert can sit in the same place, pressed in from the top with a hot soldering iron (no solder). It needs its own version of the PLA base with a round hole sized for the insert, so send the insert's outer Ø and length first. The aluminium base needs neither: its tapped thread holds the stud, and the magnet's 10-32 stud goes into the same hole.
 
 ## Holder plate and spacers
 
@@ -55,6 +66,6 @@ Same holes as the aluminium base. The centre has a hex pocket for a **10-32 nut*
 
 ![Sheet 5: cap](images/sheet-5.png)
 
-<p align="center"><img src="images/render_v2_cap_top.png" width="45%" alt="Cap top: X/Y/Z, charge sign, switch ON/OFF"></p>
+<p align="center"><img src="images/render_v2_cap_top.png" width="45%" alt="Cap top: small X/Y/Z key and charge sign"></p>
 
-The top is engraved 0.5 mm deep with the **X / Y / Z** axes, the name, a **charge sign + USB-C** over the charging port, an **ON / OFF** arrow at the switch (lever toward the USB side = ON) and the one rule people forget: **switch ON to charge**. The long sides are parallel to X, which is how you read the mounting angle. See [axes and mounting](04-axes-mounting-calibration.md).
+The top is minimal, engraved 0.5 mm deep: a small **X / Y / Z** key and a **charge sign** over the USB-C port. No holes, so the cap stays closed (no vent is needed: the electronics only warm it by a few °C). The long sides are parallel to X, which is how you read the mounting angle. See [axes and mounting](04-axes-mounting-calibration.md).
