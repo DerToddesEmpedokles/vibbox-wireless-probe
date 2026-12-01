@@ -28,7 +28,7 @@ This repo holds the **probe hardware** (CAD, drawings, printer files, the waterj
 
 | You want to… | Use |
 |---|---|
-| **3D print** the parts | [`print/`](print): `v2_holder.stl`, `v2_cap.stl`, `v2_spacer_x4.stl` (print 4), and `v2_base_PLA_45x36x8.stl` for the bench base |
+| **3D print** the parts | [`print/`](print): `v2_holder.stl`, a cap (`v2_cap_rocker_upright.stl` or `v2_cap_rocker_sideways.stl`), `v2_spacer_x4.stl` (print 4), and a bench base (`v2_base_PLA_45x36x8.stl` with a nut, or `v2_base_PLA_insert_45x36x8.stl` with a heat-set insert) |
 | **Waterjet** the aluminium base | [`aluminium_base/v2_base_aluminium_waterjet_outline_only.dxf`](aluminium_base) (mm, from 8 mm plate). Then drill using sheet 2 and the 1:1 template on sheet 7 |
 | **Print the drawings** | [`drawings/probe_v2_drawings_8_sheets.pdf`](drawings/probe_v2_drawings_8_sheets.pdf) (A4, print at 100 %) |
 | Open it in **SolidWorks** | the `.step` files next to each STL/DXF, or the full assemblies in [`cad/check/`](cad/check) |

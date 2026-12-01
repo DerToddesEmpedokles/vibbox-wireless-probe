@@ -3,6 +3,7 @@ Origin: stud axis on the bottom face of the base. +z up. +x = long side (sensor 
 All sizes in mm.
 """
 import math
+import os
 import cadquery as cq
 
 # ---------------- outline ----------------
@@ -21,6 +22,15 @@ NUT1032_AF, NUT1032_T = 9.53, 3.18
 NUT1032_POCKET_AF = 9.8
 PLA_NUT_FLOOR = 1.5
 PLA_CLEAR_1032 = 5.2
+# PLA base, option 2: a 10-32 heat-set brass insert pressed in from the bottom (instead of the glued nut).
+# Sized for a tapered 10-32 heat-set insert like McMaster 93365A154: 0.225" (5.7 mm) long, outside
+# 0.272" / 0.297" (6.9 / 7.5 mm), hole 0.267" (6.8 mm) max at the mouth, 8 deg taper, plastic >= 6.5 mm.
+# Other inserts: change these numbers (outside diameter, length) and run the scripts again.
+INS_L = 5.72
+INS_OD_MOUTH, INS_OD_DEEP = 7.54, 6.91   # insert outside: wide end at the bottom face, narrow end inside
+INS_HOLE_MOUTH = 6.8                     # printed hole at the bottom face
+INS_HOLE_DEEP = INS_HOLE_MOUTH - 2 * INS_L * math.tan(math.radians(4.0))   # 8 deg included taper
+INS_HOLE_DEPTH = 6.5                     # 0.8 deeper than the insert, for the melted plastic
 
 # ---------------- sensor GY-291 (header removed) ----------------
 GY_L, GY_W, GY_T = 20.4, 15.8, 1.6     # long side along x
@@ -71,25 +81,43 @@ SW_LEVER = 4.0
 NOTCH_W, NOTCH_H = 7.0, 4.5
 
 # ---------------- on/off switch: which one ----------------
-# "rocker": KCD11 mini rocker, 2 tabs, snapped into the +x cap wall in the free corner (lower right,
-#           next to the XIAO). The cap gets taller; base, spacers, holder and bolts stay the same.
-# "slide":  SS12D00G4 on the base at +x, lever out of a notch (the first design, cap 26.1 tall).
-SWITCH_KIND = "rocker"
+# "rocker":      KCD11 mini rocker, long side upright, snapped into the +x cap wall in the free corner
+#                (lower right, next to the XIAO). Cap 33.1 tall; base, spacers, holder and bolts unchanged.
+# "rocker_side": the same rocker turned 90 deg (long side flat), higher up, over the end of the XIAO.
+#                Cap about 31.7 tall; the sensor wires pass under it (2.5 mm above the XIAO board).
+# "slide":       SS12D00G4 on the base at +x, lever out of a notch (the first design, cap 26.1 tall).
+# Pick one with the environment variable VIBBOX_SWITCH (default "rocker"). One holder fits both rocker caps.
+SWITCH_KIND = os.environ.get("VIBBOX_SWITCH", "rocker")
+assert SWITCH_KIND in ("rocker", "rocker_side", "slide"), SWITCH_KIND
+ROCKER = SWITCH_KIND != "slide"
+SIDE = SWITCH_KIND == "rocker_side"
 # KCD11 sizes: shop data 15 x 10 x 18 incl. tabs, hole 13.5 x 8.5; the user's switch measured from
 # photos against a caliper scale (+-1 mm): frame 15 x 10.4, 19 long, about 4.2 outside the wall.
-RK_HOLE_Y, RK_HOLE_Z = 8.6, 13.6       # snap-in hole in the wall (shop 8.5 x 13.5, +0.1)
-RK_BODY_Y, RK_BODY_Z = 8.5, 13.5       # body through the hole (long side upright)
-RK_FRAME_Y, RK_FRAME_Z, RK_FRAME_T = 10.4, 15.0, 1.6
+RK_LONG, RK_SHORT = 13.5, 8.5          # body through the hole
+RK_HOLE_LONG, RK_HOLE_SHORT = 13.6, 8.6  # snap-in hole in the wall (shop 13.5 x 8.5, +0.1)
+RK_FRAME_LONG, RK_FRAME_SHORT, RK_FRAME_T = 15.0, 10.4, 1.6
 RK_PROUD = 4.2                         # rocker + frame outside the wall face
 RK_BODY_D = 9.3                        # wall face to the end of the body
 RK_DEPTH = 14.9                        # wall face to the tab ends
 RK_TAB_W, RK_TAB_T = 3.0, 0.6
-RK_TABS_FROM_BOTTOM = (2.3, 7.2)       # tab positions from the lower frame edge (both tabs low, near the plate)
-RK_YC = -11.2                          # between the -y wall (0.55 mm) and the XIAO (0.75 mm)
-RK_ZF0 = 16.5                          # frame bottom: 0.6 above the +x cap screw head (z 12.1..15.9)
-RK_ZC = RK_ZF0 + RK_FRAME_Z / 2
+RK_TABS_FROM_END = (2.3, 7.2)          # tab positions from one end of the frame (long side)
 RK_X_FACE = L / 2                      # the frame sits on the outer face of the +x wall
-if SWITCH_KIND == "rocker":
+XIAO_BOARD_TOP = PLATE_TOP + TAPE + XIAO_T
+RK_WIRE_ROOM = 2.5                     # sideways: room for the sensor wires between the XIAO board and the rocker
+if SIDE:
+    RK_BODY_Y, RK_BODY_Z = RK_LONG, RK_SHORT
+    RK_HOLE_Y, RK_HOLE_Z = RK_HOLE_LONG, RK_HOLE_SHORT
+    RK_FRAME_Y, RK_FRAME_Z = RK_FRAME_LONG, RK_FRAME_SHORT
+    RK_YC = -7.0                       # frame y -14.5..0.5: all of it on the flat wall face
+    RK_ZC = XIAO_BOARD_TOP + RK_WIRE_ROOM + RK_BODY_Z / 2
+else:
+    RK_BODY_Y, RK_BODY_Z = RK_SHORT, RK_LONG
+    RK_HOLE_Y, RK_HOLE_Z = RK_HOLE_SHORT, RK_HOLE_LONG
+    RK_FRAME_Y, RK_FRAME_Z = RK_FRAME_SHORT, RK_FRAME_LONG
+    RK_YC = -11.2                      # between the -y wall (0.55 mm) and the XIAO (0.75 mm)
+    RK_ZC = 16.5 + RK_FRAME_Z / 2      # frame bottom 16.5: 0.6 above the +x cap screw head (z 12.1..15.9)
+RK_ZF0 = RK_ZC - RK_FRAME_Z / 2        # frame bottom
+if ROCKER:
     CAP_IN_TOP = max(CAP_IN_TOP, round(RK_ZC + RK_BODY_Z / 2 + 0.35, 1))
     CAP_TOP = CAP_IN_TOP + CAP_TOP_T
 
@@ -100,7 +128,7 @@ CAP_SCREWS = [("-x", 3.0), ("+x", -7.0), ("+y", -10.0)]   # (side, position alon
 
 # ---------------- wire holes in the plate ----------------
 WIRE_HOLE = (2.0, 10.0, -14.0, -9.0)       # sensor + battery wires (free corner, lower right)
-STOP_RIB_X = (2.0, 6.0) if SWITCH_KIND == "rocker" else (4.5, 16.5)   # XIAO stop; shorter so the rocker tabs pass
+STOP_RIB_X = (2.0, 6.0) if ROCKER else (4.5, 16.5)   # XIAO stop; shorter so the upright rocker tabs pass
 BAT_WIN = (4.5, 16.0, -4.0, 6.0)           # under the XIAO: BAT pads + switch wires
 
 
@@ -156,6 +184,19 @@ def base_pla():
     b = csk_from_below(b, GY_HOLES, M25_CLR, M25_CSK, BASE_T)
     b = b.cut(W0().circle(PLA_CLEAR_1032 / 2).extrude(BASE_T))
     return b.cut(hexprism(NUT1032_POCKET_AF, BASE_T, 0, 0, PLA_NUT_FLOOR, 30))
+
+
+def base_pla_insert():
+    b = base_outline()
+    b = csk_from_below(b, SP_PTS, M3_CLR, M3_CSK, BASE_T)
+    b = csk_from_below(b, GY_HOLES, M25_CLR, M25_CSK, BASE_T)
+    b = b.cut(cone(INS_HOLE_MOUTH / 2, INS_HOLE_DEEP / 2, INS_L, 0, 0, 0))
+    return b.cut(W0(INS_L - 0.01).circle(INS_HOLE_DEEP / 2).extrude(INS_HOLE_DEPTH - INS_L + 0.01))
+
+
+def insert_1032():
+    """heat-set insert after pressing in: flush with the bottom face, 10-32 thread for the stud"""
+    return cone(INS_OD_MOUTH / 2, INS_OD_DEEP / 2, INS_L, 0, 0, 0).cut(W0().circle(2.4).extrude(INS_L))
 
 
 def nut_1032():
@@ -224,8 +265,8 @@ def cap():
     win = boxp(USB_XC - WIN_W / 2, USB_XC + WIN_W / 2, WI / 2 - 1.0, W / 2 + 1.0,
                USB_ZC - WIN_H / 2, USB_ZC + WIN_H / 2).edges("|Y").fillet(WIN_R)
     c = c.cut(win)
-    if SWITCH_KIND == "rocker":
-        # snap-in hole for the KCD11 rocker (+x wall, free corner), long side upright
+    if ROCKER:
+        # snap-in hole for the KCD11 rocker (+x wall)
         c = c.cut(boxp(LI / 2 - 1.0, L / 2 + 1.0, RK_YC - RK_HOLE_Y / 2, RK_YC + RK_HOLE_Y / 2,
                        RK_ZC - RK_HOLE_Z / 2, RK_ZC + RK_HOLE_Z / 2))
     else:
@@ -326,19 +367,25 @@ def tape():
 def rocker():
     """KCD11 in the cap wall: frame + rocker outside, body and 2 tabs inside (simple blocks)"""
     xf, yc, zc = RK_X_FACE, RK_YC, RK_ZC
-    frame = boxp(xf, xf + RK_FRAME_T, yc - RK_FRAME_Y / 2, yc + RK_FRAME_Y / 2, RK_ZF0, RK_ZF0 + RK_FRAME_Z)
-    rock = boxp(xf + RK_FRAME_T, xf + RK_PROUD, yc - 3.6, yc + 3.6, zc - 6.0, zc + 6.0)
+    frame = boxp(xf, xf + RK_FRAME_T, yc - RK_FRAME_Y / 2, yc + RK_FRAME_Y / 2, zc - RK_FRAME_Z / 2, zc + RK_FRAME_Z / 2)
+    ry, rz = (6.0, 3.6) if SIDE else (3.6, 6.0)
+    rock = boxp(xf + RK_FRAME_T, xf + RK_PROUD, yc - ry, yc + ry, zc - rz, zc + rz)
     body = boxp(xf - RK_BODY_D, xf, yc - RK_BODY_Y / 2, yc + RK_BODY_Y / 2, zc - RK_BODY_Z / 2, zc + RK_BODY_Z / 2)
     s = frame.union(rock).union(body)
-    for dz in RK_TABS_FROM_BOTTOM:
-        z = RK_ZF0 + dz
-        s = s.union(boxp(xf - RK_DEPTH, xf - RK_BODY_D + 0.1, yc - RK_TAB_W / 2, yc + RK_TAB_W / 2,
-                         z - RK_TAB_T / 2, z + RK_TAB_T / 2))
+    x0, x1 = xf - RK_DEPTH, xf - RK_BODY_D + 0.1
+    for d in RK_TABS_FROM_END:
+        if SIDE:      # tabs along y, near the -y end (toward the wire hole)
+            y = yc - RK_FRAME_Y / 2 + d
+            tab = boxp(x0, x1, y - RK_TAB_T / 2, y + RK_TAB_T / 2, zc - RK_TAB_W / 2, zc + RK_TAB_W / 2)
+        else:         # tabs along z, near the bottom (toward the plate)
+            z = RK_ZF0 + d
+            tab = boxp(x0, x1, yc - RK_TAB_W / 2, yc + RK_TAB_W / 2, z - RK_TAB_T / 2, z + RK_TAB_T / 2)
+        s = s.union(tab)
     return s
 
 
 def switch():
-    if SWITCH_KIND == "rocker":
+    if ROCKER:
         return rocker()
     x1 = SW_X_OUT
     x0 = x1 - SW_BODY[0]

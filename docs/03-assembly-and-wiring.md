@@ -32,7 +32,7 @@ Electronics: XIAO ESP32-C6, GY-291 ADXL345, LiPo 602030 (300 mAh, with protectio
 - Heat-shrink on both tabs: they carry battery +, and the sensor wires pass close by.
 - Check before closing: USB unplugged, run [`vibbox_probe_xiao_c6`](../firmware/vibbox_probe_xiao_c6), press **I**: the XIAO LED blinks once a second. **O**: off.
 - Sensor wires go up through the **wire hole** in the holder (lower right). The BAT+ and BAT− wires go down through the **window under the XIAO** (the BAT pads face down into it), under the plate, and up the wire hole.
-- Why the cap is taller (33.1 instead of 26.1): the rocker is about 19 mm long and stands upright inside. The base, spacers, holder and bolts are unchanged. A small slide switch (SS12D00G4) still fits the low cap: set `SWITCH_KIND = "slide"` in [`cad/probe_v2.py`](../cad/probe_v2.py) and run the scripts again.
+- Why the cap is taller (33.1 instead of 26.1): the rocker is about 19 mm long and stands upright inside. The base, spacers, holder and bolts are unchanged. There is also a sideways cap (31.7 tall): the rocker lies flat over the far end of the XIAO, so lay the sensor wires flat under it. Both caps use the same holder. A small slide switch (SS12D00G4) still fits a low cap: run the scripts with `VIBBOX_SWITCH=slide` (or `rocker_side` for the sideways cap).
 - Use thin silicone wire, about 6 cm, and put a dab of epoxy on every joint (vibration).
 
 ## Build order

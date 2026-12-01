@@ -1,6 +1,6 @@
-# Test bench report: VibBox probe v2
+# Test bench report: VibBox probe v2 (switch: rocker, cap 33.1 tall)
 
-**Result: PASS**: 44 checks, 0 fail, 2 warning.
+**Result: PASS**: 48 checks, 0 fail, 3 warning.
 
 
 ## 1 Interference
@@ -9,6 +9,7 @@
 |---|---|---|
 | alu base: 28 items, 378 pairs | PASS | no overlap |
 | pla base: 28 items, 378 pairs | PASS | no overlap |
+| ins base: 28 items, 378 pairs | PASS | no overlap |
 
 ## 2 Paths
 
@@ -51,6 +52,8 @@
 | room for sensor wires under the plate | PASS | 4.8 mm above the board top inside the pocket, 2.3 mm outside it |
 | board never touches holder or cap | PASS | tallest part (nut) z=11.3, pocket ceiling z=14.5 |
 | stud thread room (081A08) | PASS | 4.8 mm of 10-32 under the set screw; the stud's 10-32 end must stick out <= 4.5 mm |
+| insert base: stud thread room | PASS | insert 5.7 mm long (stud needs <= 4.5); hole 6.8 -> 6.0, 6.5 deep, 1.5 mm of plastic above it under the sensor |
+| insert base: insert size | WARN | sized for a McMaster 93365A154-type 10-32 tapered insert (5.7 long, 7.5 outside): check yours |
 | holder clear of the cap wall | PASS | gap 0.50 mm (x), 0.50 mm (y) |
 | battery, XIAO (incl. USB port), spacers >= 0.2 mm from the wall | PASS | all clear |
 | spare: battery width (wall to rib) | PASS | 1.1 mm |
@@ -75,6 +78,7 @@
 | cap: USB window bridge | PASS | roof down, window bridges 13.4 mm |
 | thin rib between battery and XIAO | PASS | 0.8 mm wide (min 0.8 for a 0.4 nozzle) |
 | base_PLA: one valid solid | PASS | 1 solid, 11.85 cm3 |
+| base_PLA_insert: one valid solid | PASS | 1 solid, 12.22 cm3 |
 | holder: one valid solid | PASS | 1 solid, 3.11 cm3 |
 | cap: one valid solid | PASS | 1 solid, 9.66 cm3 |
 | spacer: one valid solid | PASS | 1 solid, 0.12 cm3 |

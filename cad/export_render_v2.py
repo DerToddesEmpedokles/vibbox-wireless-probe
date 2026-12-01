@@ -21,8 +21,13 @@ COL = {"alu": (0.78, 0.79, 0.82), "pla_base": (0.35, 0.55, 0.95), "holder": (0.9
 
 
 def export_parts():
-    parts = {"v2_base_aluminium_45x36x8": base_aluminium(), "v2_base_PLA_45x36x8": base_pla(),
-             "v2_spacer_x4": spacer(), "v2_holder": holder(), "v2_cap": cap()}
+    cap_name = {"rocker": "v2_cap_rocker_upright", "rocker_side": "v2_cap_rocker_sideways", "slide": "v2_cap_slide"}[SWITCH_KIND]
+    if SWITCH_KIND != "rocker":           # the other caps: only the cap changes
+        parts = {cap_name: cap()}
+    else:
+        parts = {"v2_base_aluminium_45x36x8": base_aluminium(), "v2_base_PLA_45x36x8": base_pla(),
+                 "v2_base_PLA_insert_45x36x8": base_pla_insert(),
+                 "v2_spacer_x4": spacer(), "v2_holder": holder(), cap_name: cap()}
     for name, w in parts.items():
         d = D["2_aluminium_base"] if "aluminium" in name else D["1_print"]
         cq.exporters.export(w, os.path.join(d, name + ".step"))
@@ -31,6 +36,13 @@ def export_parts():
         pw = w.rotate((0, 0, 0), (1, 0, 0), 180) if "cap" in name else w
         b = pw.val().BoundingBox()
         cq.exporters.export(pw.translate((0, 0, -b.zmin)), os.path.join(d, name + ".stl"), tolerance=0.02, angularTolerance=0.1)
+    if SWITCH_KIND != "rocker":
+        a = cq.Assembly(name=f"probe_v2_{SWITCH_KIND}")
+        for nm, w, c in (("base_alu", base_aluminium(), "alu"), ("holder", holder(), "holder"), ("cap", cap(), "cap"),
+                         ("XIAO_C6", xiao(), "xiao"), ("LiPo_602030", lipo(), "lipo"), ("switch", switch(), "switch")):
+            a.add(w, name=nm, color=cq.Color(*COL[c]))
+        a.save(os.path.join(D["check"], f"assembly_v2_{SWITCH_KIND}.step"))
+        return
     # waterjet DXF
     pl = cq.Face.makePlane(300, 300, basePnt=cq.Vector(0, 0, 4), dir=cq.Vector(0, 0, 1))
     full = base_aluminium().val().intersect(pl).translate((0, 0, -4))
@@ -137,7 +149,7 @@ def exploded_items():
     it += [(w.translate((0, 0, dz["m25"])), COL["screw"], 1) for w in m25_screws()]
     it += [(base_aluminium(), COL["alu"], 1), (set_screw().translate((0, 0, dz["stop"])), COL["dark"], 1),
            (sensor().translate((0, 0, dz["sensor"])), COL["sensor"], 1),
-           (switch().translate((0, 0, dz["cap"] if SWITCH_KIND == "rocker" else dz["sensor"])), COL["switch"], 1)]
+           (switch().translate((0, 0, dz["cap"] if ROCKER else dz["sensor"])), COL["switch"], 1)]
     it += [(w.translate((0, 0, dz["nut25"])), COL["screw"], 1) for w in m25_nuts()]
     it += [(spacer(p).translate((0, 0, dz["spacer"])), COL["spacer"], 1) for p in SP_PTS]
     it += [(holder().translate((0, 0, dz["holder"])), COL["holder"], 1)]
@@ -163,6 +175,12 @@ def cut_half(w, keep_y_pos=True, at=0.0):
 
 if __name__ == "__main__":
     export_parts(); print("exported")
+    if SWITCH_KIND != "rocker":           # other caps: two pictures with a suffix, keep the main ones
+        sfx = {"rocker_side": "sideways", "slide": "slide"}[SWITCH_KIND]
+        render(parts("alu", 1.0), f"render_v2_assembled_{sfx}.png", azim=-35, elev=24)
+        render(parts("alu", 0.15), f"render_v2_inside_{sfx}.png", azim=-140, elev=26)
+        render(parts("alu", 0.15), f"render_v2_inside_{sfx}_front.png", azim=-35, elev=30)
+        print("rendered"); raise SystemExit
     render(parts("alu", 1.0), "render_v2_assembled.png", azim=-35, elev=24)
     render(parts("alu", 0.15), "render_v2_inside.png", azim=-140, elev=26)
     render(parts("alu", None), "render_v2_open.png", azim=-35, elev=40)

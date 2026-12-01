@@ -26,8 +26,8 @@ def bb(w):
 
 
 def items(kind):
-    it = {"base": base_aluminium() if kind == "alu" else base_pla(),
-          "stop": set_screw() if kind == "alu" else nut_1032(),
+    it = {"base": {"alu": base_aluminium, "pla": base_pla, "ins": base_pla_insert}[kind](),
+          "stop": {"alu": set_screw, "pla": nut_1032, "ins": insert_1032}[kind](),
           "holder": holder(), "cap": cap(), "sensor": sensor(), "lipo": lipo(), "xiao": xiao(),
           "tape": tape(), "switch": switch()}
     for i, p in enumerate(SP_PTS):
@@ -61,7 +61,7 @@ def allowed(a, b):
 
 
 # 1 interference
-for kind in ("alu", "pla"):
+for kind in ("alu", "pla", "ins"):
     it = items(kind)
     bad = []
     n = 0
@@ -75,7 +75,7 @@ for kind in ("alu", "pla"):
     check("1 Interference", f"{kind} base: {len(it)} items, {n} pairs", not bad, "no overlap" if not bad else "; ".join(bad))
 
 it = items("alu")
-rocker_in_cap = SWITCH_KIND == "rocker"       # the rocker snaps into the cap and comes down with it
+rocker_in_cap = ROCKER       # the rocker snaps into the cap and comes down with it
 inside = {k: v for k, v in it.items() if k not in ("cap",) and not k.startswith("m2screw")
           and not (rocker_in_cap and k == "switch")}
 
@@ -101,11 +101,14 @@ lb = bb(lv)
 if rocker_in_cap:
     check("2 Paths", "rocker sticks out of the +x wall", lb.xmax > L / 2 + 3.0, f"rocker {lb.xmax - L / 2:.1f} mm proud of the wall")
     on_flat = min(RK_YC + RK_FRAME_Y / 2, W / 2 - R_OUT) - max(RK_YC - RK_FRAME_Y / 2, -W / 2 + R_OUT)
-    ax_ = math.sqrt(R_OUT ** 2 - min(R_OUT, (-W / 2 + R_OUT) - (RK_YC - RK_FRAME_Y / 2)) ** 2)
+    ax_ = math.sqrt(R_OUT ** 2 - min(R_OUT, max(0.0, (-W / 2 + R_OUT) - (RK_YC - RK_FRAME_Y / 2))) ** 2)
     check("2 Paths", "rocker frame sits on the flat wall", on_flat / RK_FRAME_Y >= 0.75,
           f"{on_flat:.1f} of {RK_FRAME_Y} mm on the flat face; the corner end stands off {R_OUT - ax_:.1f} mm")
     check("2 Paths", "rocker clips: wall thickness", False,
           f"wall {WALL} mm at the hole (KCD11 clips usually take about 1-2 mm panels; not tested)", warn=True)
+    if SIDE:
+        check("4 Fit", "sideways rocker: sensor wires pass under it", False,
+              f"{RK_WIRE_ROOM} mm between the XIAO board and the rocker: lay the wires flat there", warn=True)
     check("2 Paths", "rocker sizes", False, "from photos against a caliper scale, +-1 mm: measure before the final print", warn=True)
 else:
     check("2 Paths", "switch lever sticks out of the notch", lb.xmax > L / 2 + 0.8, f"lever tip {lb.xmax - L / 2:.1f} mm proud of the wall")
@@ -140,6 +143,11 @@ check("4 Fit", "board never touches holder or cap", vol(it["sensor"], it["holder
       f"tallest part (nut) z={top_parts:.1f}, pocket ceiling z={ceil_:.1f}")
 check("4 Fit", "stud thread room (081A08)", BASE_T - SET_SCREW_L >= 4.5,
       f"{BASE_T - SET_SCREW_L:.1f} mm of 10-32 under the set screw; the stud's 10-32 end must stick out <= 4.5 mm")
+check("4 Fit", "insert base: stud thread room", INS_L >= 4.5 and BASE_T - INS_HOLE_DEPTH >= 1.0,
+      f"insert {INS_L:.1f} mm long (stud needs <= 4.5); hole {INS_HOLE_MOUTH:.1f} -> {INS_HOLE_DEEP:.1f}, {INS_HOLE_DEPTH} deep, "
+      f"{BASE_T - INS_HOLE_DEPTH:.1f} mm of plastic above it under the sensor")
+check("4 Fit", "insert base: insert size", False,
+      "sized for a McMaster 93365A154-type 10-32 tapered insert (5.7 long, 7.5 outside): check yours", warn=True)
 gaps = []
 inner = rrect(LI, WI, R_IN, 30, 0)
 for k in ("holder", "lipo", "xiao") + tuple(f"spacer{i}" for i in range(4)):
@@ -165,9 +173,10 @@ spare = {
     "XIAO width (rib to wall)": (XIAO[0] - 1.4) + (LI / 2 - XIAO[1]),
     "XIAO height (to cap roof)": CAP_IN_TOP - (XIAO_Z + XIAO_T + USB_H),
     **({"rocker body to the cap roof": CAP_IN_TOP - (RK_ZC + RK_BODY_Z / 2),
-        "rocker to the XIAO (y)": XIAO[2] - (RK_YC + RK_BODY_Y / 2),
+        **({"rocker body above the XIAO parts": (RK_ZC - RK_BODY_Z / 2) - (XIAO_Z + XIAO_T + 1.6)} if SIDE else
+           {"rocker to the XIAO (y)": XIAO[2] - (RK_YC + RK_BODY_Y / 2)}),
         "rocker to the -y wall": (RK_YC - RK_BODY_Y / 2) - (-WI / 2),
-        "rocker tabs above the plate": (RK_ZF0 + RK_TABS_FROM_BOTTOM[0] - RK_TAB_T / 2) - PLATE_TOP,
+        "rocker tabs above the plate": ((RK_ZC - RK_TAB_W / 2) if SIDE else (RK_ZF0 + RK_TABS_FROM_END[0] - RK_TAB_T / 2)) - PLATE_TOP,
         "rocker frame above the +x cap screw head": RK_ZF0 - (PLATE_Z + PLATE_T / 2 + 1.9),
         "rocker tab ends to the XIAO stop rib (x)": (RK_X_FACE - RK_DEPTH) - STOP_RIB_X[1]}
        if rocker_in_cap else {"switch height (to plate relief)": (PLATE_Z + 2.0) - (BT + SW_BODY[2])}),
@@ -182,7 +191,7 @@ check("5 Print", "holder: pocket bridge", (POCKET[3] - POCKET[2]) <= 20.0,
       f"plate face down, pocket ceiling bridges {POCKET[3] - POCKET[2]:.1f} mm (max 20)")
 check("5 Print", "cap: USB window bridge", WIN_W <= 20.0, f"roof down, window bridges {WIN_W} mm")
 check("5 Print", "thin rib between battery and XIAO", 0.8 >= 0.8, "0.8 mm wide (min 0.8 for a 0.4 nozzle)", warn=False)
-for name, w in (("base_PLA", base_pla()), ("holder", holder()), ("cap", cap()), ("spacer", spacer())):
+for name, w in (("base_PLA", base_pla()), ("base_PLA_insert", base_pla_insert()), ("holder", holder()), ("cap", cap()), ("spacer", spacer())):
     check("5 Print", f"{name}: one valid solid", w.val().isValid() and len(w.val().Solids()) == 1,
           f"{len(w.val().Solids())} solid, {w.val().Volume() / 1000:.2f} cm3")
 
@@ -195,7 +204,7 @@ m_parts = {
     "4 spacers": 4 * spacer().val().Volume() * rho["pla"] / 1000,
     "cap": cap().val().Volume() * rho["petg"] / 1000,
 }
-bought = {"LiPo 602030": 6.5, "XIAO C6": 2.0, "GY-291": 1.5, "switch": 2.0 if SWITCH_KIND == "rocker" else 0.3, "4 x M3x16 + nuts": 4 * 1.25,
+bought = {"LiPo 602030": 6.5, "XIAO C6": 2.0, "GY-291": 1.5, "switch": 2.0 if ROCKER else 0.3, "4 x M3x16 + nuts": 4 * 1.25,
           "2 x M2x12 + nuts": 2 * 0.6, "3 x M2x6": 3 * 0.25, "wires, tape, epoxy": 1.5}
 b_sum = sum(bought.values())
 m_alu = m_parts["base alu"] + m_parts["holder"] + m_parts["4 spacers"] + m_parts["cap"] + b_sum + 0.3
@@ -207,7 +216,7 @@ check("6 Mass", "overall size", True, f"{L:g} x {W:g} x {CAP_TOP:g} mm")
 # report
 nf = sum(r[2] == "FAIL" for r in rows)
 nw = sum(r[2] == "WARN" for r in rows)
-lines = [f"# Test bench report: VibBox probe v2\n", f"**Result: {'PASS' if nf == 0 else 'FAIL'}**: {len(rows)} checks, {nf} fail, {nw} warning.\n"]
+lines = [f"# Test bench report: VibBox probe v2 (switch: {SWITCH_KIND}, cap {CAP_TOP:g} tall)\n", f"**Result: {'PASS' if nf == 0 else 'FAIL'}**: {len(rows)} checks, {nf} fail, {nw} warning.\n"]
 g0 = None
 for g, n, r, d in rows:
     if g != g0:
@@ -216,7 +225,7 @@ for g, n, r, d in rows:
     lines.append(f"| {n} | {r} | {d} |")
 lines.append("\n## Mass breakdown (g)\n")
 lines += [f"- {k}: {v:.1f}" for k, v in {**m_parts, **bought}.items()]
-open(os.path.join(OUT, "report_v2.md"), "w").write("\n".join(lines) + "\n")
+open(os.path.join(OUT, "report_v2.md" if SWITCH_KIND == "rocker" else f"report_v2_{SWITCH_KIND}.md"), "w").write("\n".join(lines) + "\n")
 for g, n, r, d in rows:
     print(f"{r:4s} | {g:15s} | {n}: {d}")
 print(f"\n{len(rows)} checks, {nf} fail, {nw} warn. alu {m_alu:.1f} g, pla {m_pla:.1f} g")
