@@ -1,6 +1,7 @@
-// ADXL345 live test (no station needed)   v0.2  -  XIAO ESP32-C6 or the big ESP32 board
+// ADXL345 live test (no station needed)   v0.3  -  XIAO ESP32-C6 or the big ESP32 board
 // Use it to check the sensor and the 6 wires before cutting the pins.
-// Shows X, Y, Z in g, 10 times a second.
+// At the start: chip ID and the chip's own self-test (keep it still for 1 s).
+// Then shows X, Y, Z in g, 10 times a second.
 //   Lying flat, chip side up:  Z about +1.00, X and Y about 0.00
 //   Upside down:               Z about -1.00
 //   On a side:                 X or Y about +1.00 or -1.00
@@ -28,7 +29,7 @@ const bool LED_ON = HIGH;
 #endif
 const float LSB_PER_G = 256.0;         // full resolution: 3.9 mg per step
 
-SPISettings spiSet(4000000, MSBFIRST, SPI_MODE3);    // ADXL345: up to 5 MHz
+SPISettings spiSet(1000000, MSBFIRST, SPI_MODE3);    // 1 MHz: safe with hand-soldered wires (chip max 5 MHz)
 bool sensorOk = false;
 
 uint8_t readReg(uint8_t reg) {
@@ -64,6 +65,31 @@ void readXYZ(int16_t* xyz) {
   xyz[2] = (int16_t)(rx[5] | (rx[6] << 8));
 }
 
+void average(float* m, int n) {        // average of n readings (100 per second)
+  m[0] = m[1] = m[2] = 0;
+  int16_t v[3];
+  for (int i = 0; i < n; i++) {
+    delay(12);
+    readXYZ(v);
+    for (int a = 0; a < 3; a++) m[a] += v[a];
+  }
+  for (int a = 0; a < 3; a++) m[a] /= n;
+}
+
+void selfTest() {                      // the chip pushes its own tiny mass: the readings must move
+  float a[3], b[3];
+  average(a, 20);
+  writeReg(0x31, 0x8B);                // self-test on
+  delay(100);
+  average(b, 20);
+  writeReg(0x31, 0x0B);                // self-test off
+  delay(50);
+  float dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+  bool ok = dx > 30 && dy < -30 && dz > 40;
+  Serial.printf("Self-test: x %+.0f  y %+.0f  z %+.0f steps -> %s\n", dx, dy, dz,
+                ok ? "PASSED (the chip works)" : "not clear (keep it still and press RESET; if it repeats, the chip may be damaged)");
+}
+
 bool startSensor() {
   writeReg(0x31, 0x0B);                // 4-wire SPI, full resolution, +-16 g
   uint8_t id = readReg(0x00);
@@ -76,16 +102,20 @@ bool startSensor() {
   writeReg(0x2C, 0x0A);                // 100 readings per second is plenty for this test
   writeReg(0x38, 0x00);                // FIFO off: always read the newest reading
   writeReg(0x2D, 0x08);                // measure
-  delay(20);
+  delay(100);
+  selfTest();
   return true;
 }
 
 void setup() {
   Serial.begin(115200);
+#if ARDUINO_USB_CDC_ON_BOOT
+  Serial.setTxTimeoutMs(0);            // also runs on the battery without the USB cable
+#endif
   pinMode(PIN_LED, OUTPUT);
   digitalWrite(PIN_LED, !LED_ON);      // LED off
   delay(1500);                         // time for the USB serial to connect
-  Serial.println("\nADXL345 live test v0.2");
+  Serial.println("\nADXL345 live test v0.3");
   pinMode(PIN_CS, OUTPUT);
   digitalWrite(PIN_CS, HIGH);
   SPI.begin(PIN_SCK, PIN_MISO, PIN_MOSI, -1);
