@@ -7,7 +7,7 @@ Upload one sketch to each ESP32:
   vibbox_probe_adxl345_test -> the probe ESP32 with the ADXL345 (for the built probe).
                               Same pins: VCC->3V3 GND->GND CS->D5 SCL->D18 SDA->D23 SDO->D19
                               It reads 3200 times a second, so one block is about 1.3 s.
-  vibbox_probe_xiao_c6     -> the wireless probe: XIAO ESP32-C6 + ADXL345 (v0.4).
+  vibbox_probe_xiao_c6     -> the wireless probe: XIAO ESP32-C6 + ADXL345 or LIS3DH (v0.5, finds which).
                               Board XIAO_ESP32C6, USB CDC On Boot: Enabled.
                               No sensor answering? It sends a SIMULATED 40 Hz wave so you can
                               test the radio link and the page. It switches to real data by itself.
