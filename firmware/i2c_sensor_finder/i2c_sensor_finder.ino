@@ -1,4 +1,4 @@
-// I2C sensor finder   v0.1  -  big ESP32 board or XIAO ESP32-C6
+// I2C sensor finder   v0.2  -  big ESP32 board or XIAO ESP32-C6
 // The simplest check: is the sensor chip alive at all? Uses I2C (4 wires) instead of SPI (6 wires).
 // It looks at every I2C address every 3 s and names what it finds:
 //   0x18 / 0x19 -> LIS3DH (checks its ID: 0x33)
@@ -9,22 +9,23 @@
 // Serial Monitor at 115200. Press the EN / RESET button once after opening it.
 // Board: "ESP32 Dev Module" (big board) or "XIAO_ESP32C6" (USB CDC On Boot: Enabled).
 //
-// Wiring for a LIS3DH (or ADXL345) board, I2C mode:
+// Wiring: the SAME 6 wires as the SPI tests. Nothing to change. The code sets CS high (= I2C mode)
+// and SDO low (= address) through those wires, and talks I2C on the SCL and SDA wires.
 //                 big ESP32      XIAO ESP32-C6
 //   VCC      ->   3V3            3V3
 //   GND      ->   GND            GND
-//   SDA      ->   D21            D4
-//   SCL      ->   D22            D5
-//   CS       ->   3V3            3V3        (CS high = I2C mode; important)
-//   SDO      ->   GND            GND        (sets the address; it also works if left open)
-// MPU6050: only VCC, GND, SDA, SCL.
+//   CS       ->   D5             D3         (the code makes it HIGH)
+//   SCL      ->   D18            D8
+//   SDA      ->   D23            D10
+//   SDO      ->   D19            D9         (the code makes it LOW)
+// MPU6050: only VCC, GND, SCL, SDA (same pins).
 
 #include <Wire.h>
 
 #if CONFIG_IDF_TARGET_ESP32C6
-const int PIN_SDA = 22, PIN_SCL = 23;  // XIAO D4, D5
+const int PIN_SCL = 19, PIN_SDA = 18, PIN_CS = 21, PIN_SDO = 20;   // XIAO D8, D10, D3, D9
 #else
-const int PIN_SDA = 21, PIN_SCL = 22;  // big ESP32 D21, D22
+const int PIN_SCL = 18, PIN_SDA = 23, PIN_CS = 5, PIN_SDO = 19;    // big ESP32 D18, D23, D5, D19
 #endif
 
 int readReg(uint8_t addr, uint8_t reg) {   // -1 = no answer
@@ -57,8 +58,13 @@ void setup() {
   Serial.setTxTimeoutMs(0);
 #endif
   delay(1500);
-  Serial.println("\nI2C sensor finder v0.1");
-  Serial.printf("SDA = GPIO%d, SCL = GPIO%d\n", PIN_SDA, PIN_SCL);
+  Serial.println("\nI2C sensor finder v0.2");
+  pinMode(PIN_CS, OUTPUT);
+  digitalWrite(PIN_CS, HIGH);          // CS high = I2C mode
+  pinMode(PIN_SDO, OUTPUT);
+  digitalWrite(PIN_SDO, LOW);          // SDO low = address 0x18 (LIS3DH) / 0x53 (ADXL345)
+  delay(10);
+  Serial.printf("SCL = GPIO%d, SDA = GPIO%d, CS = GPIO%d (high), SDO = GPIO%d (low)\n", PIN_SCL, PIN_SDA, PIN_CS, PIN_SDO);
   pinMode(PIN_SDA, INPUT_PULLUP);      // the ESP32's own weak pull-ups, in case the board has none
   pinMode(PIN_SCL, INPUT_PULLUP);
   Wire.begin(PIN_SDA, PIN_SCL, 100000);   // slow (100 kHz): forgiving with long wires
@@ -73,7 +79,7 @@ void loop() {
   }
   if (!found) {
     Serial.println("  Nothing answers. Check: VCC and GND (measure 3.3 V between them on the sensor),");
-    Serial.println("  SDA and SCL not swapped, CS to 3V3, and the sensor's header pins SOLDERED.");
+    Serial.println("  SDA and SCL not swapped, and the sensor's header pins SOLDERED.");
   }
   delay(3000);
 }
