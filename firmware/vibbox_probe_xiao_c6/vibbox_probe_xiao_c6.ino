@@ -1,12 +1,14 @@
-// VibBox wireless probe: XIAO ESP32-C6 + ADXL345 or LIS3DH (sender)   v0.5
+// VibBox wireless probe: XIAO ESP32-C6 + ADXL345, LIS3DH or LIS3DSH (sender)   v0.6
 // Reads the sensor, records 4096 readings, and sends them to the station ESP32 over ESP-NOW.
 // The station tells it which packets went missing, and the probe sends those again.
 // Use vibbox_station_web_test on the other ESP32 (no change).
 //
-// New in v0.5: works with an ADXL345 (GY-291) OR a LIS3DH (e.g. WCMCU-LIS3DH). It finds out
+// v0.6: also the LIS3DSH (the purple "LIS3DSH/LIS3DH" board, chip ID 0x3F).
+// v0.5: works with an ADXL345 (GY-291) OR a LIS3DH (e.g. WCMCU-LIS3DH). It finds out
 // which one is connected by itself. Same 6 wires, same pins.
 //   ADXL345: 3200 readings/s (sees up to about 1600 Hz), 4096 readings = 1.3 s
 //   LIS3DH:  1344 readings/s (sees up to about 670 Hz),  4096 readings = 3.0 s, range +-8 g
+//   LIS3DSH: 1600 readings/s (filter at 800 Hz),         4096 readings = 2.6 s, range +-8 g
 //   Both are sent as 256 steps per g, so the station needs no change.
 //
 // From v0.4:
@@ -74,15 +76,19 @@ int16_t buf[N][3];
 float fsSensor = 3200;
 const uint16_t LSB_PER_G = 256;      // sent to the station: 256 steps per g (ADXL345 full resolution)
 
-enum Sensor { S_NONE, S_ADXL, S_LIS };
+enum Sensor { S_NONE, S_ADXL, S_LIS, S_DSH };
 Sensor sensor = S_NONE;
-const char* sensorName() { return sensor == S_ADXL ? "ADXL345" : sensor == S_LIS ? "LIS3DH" : "none"; }
+const char* sensorName() {
+  return sensor == S_ADXL ? "ADXL345" : sensor == S_LIS ? "LIS3DH" : sensor == S_DSH ? "LIS3DSH" : "none";
+}
 // ADXL345 registers
 const uint8_t AX_DEVID = 0x00, AX_ID = 0xE5;
 // LIS3DH registers
 const uint8_t LIS_WHO = 0x0F, LIS_ID = 0x33, LIS_REG1 = 0x20, LIS_REG4 = 0x23, LIS_REG5 = 0x24,
               LIS_REF = 0x26, LIS_OUT = 0x28, LIS_FIFO_CTRL = 0x2E, LIS_FIFO_SRC = 0x2F;
 const uint8_t LIS_REG4_FAST = 0x28;    // high resolution (12-bit), +-8 g: 4 mg per step
+// LIS3DSH registers (WHO_AM_I, OUT and FIFO at the same places as the LIS3DH; the rest differs)
+const uint8_t DSH_ID = 0x3F, DSH_REG4 = 0x20, DSH_REG5 = 0x24, DSH_REG6 = 0x25, DSH_OFF_X = 0x10;
 float captureOnce(int& late);
 
 enum Mode { MODE_REAL, MODE_SIM, MODE_NONE };
@@ -124,10 +130,11 @@ void writeReg(uint8_t reg, uint8_t val) {
 
 inline uint8_t fifoCount() {           // readings waiting in the sensor's memory (call inside a transaction)
   digitalWrite(PIN_CS, LOW);
-  SPI.transfer((sensor == S_LIS ? LIS_FIFO_SRC : 0x39) | 0x80);
+  bool st = (sensor == S_LIS || sensor == S_DSH);
+  SPI.transfer((st ? LIS_FIFO_SRC : 0x39) | 0x80);
   uint8_t v = SPI.transfer(0x00);
   digitalWrite(PIN_CS, HIGH);
-  if (sensor == S_LIS) return (v & 0x40) ? 32 : (v & 0x1F);   // OVRN = full (32)
+  if (st) return (v & 0x40) ? 32 : (v & 0x1F);   // OVRN = full (32)
   return v & 0x3F;
 }
 
@@ -136,14 +143,23 @@ inline int16_t lisTo256(uint8_t lo, uint8_t hi) {   // LIS3DH 12-bit, 4 mg per s
   return (int16_t)((v >= 0 ? v + 500 : v - 500) / 1000);
 }
 
+inline int16_t dshTo256(uint8_t lo, uint8_t hi) {   // LIS3DSH 16-bit at +-8 g, 0.24 mg per step -> 256 per g
+  int32_t v = (int16_t)(lo | (hi << 8)) * 6144;
+  return (int16_t)((v >= 0 ? v + 50000 : v - 50000) / 100000);
+}
+
 inline void readSample(int16_t* xyz) {  // one reading (out of the FIFO when it is on), 256 steps per g
-  uint8_t tx[7] = {(uint8_t)((sensor == S_LIS ? LIS_OUT : 0x32) | 0xC0), 0, 0, 0, 0, 0, 0};
+  // bit 7 = read. ADXL345 / LIS3DH: bit 6 = next registers too. LIS3DSH steps on by itself.
+  uint8_t first = sensor == S_DSH ? (LIS_OUT | 0x80) : sensor == S_LIS ? (LIS_OUT | 0xC0) : (0x32 | 0xC0);
+  uint8_t tx[7] = {first, 0, 0, 0, 0, 0, 0};
   uint8_t rx[7];
   digitalWrite(PIN_CS, LOW);
   SPI.transferBytes(tx, rx, 7);
   digitalWrite(PIN_CS, HIGH);
   if (sensor == S_LIS) {
     for (int a = 0; a < 3; a++) xyz[a] = lisTo256(rx[1 + 2 * a], rx[2 + 2 * a]);
+  } else if (sensor == S_DSH) {
+    for (int a = 0; a < 3; a++) xyz[a] = dshTo256(rx[1 + 2 * a], rx[2 + 2 * a]);
   } else {
     xyz[0] = (int16_t)(rx[1] | (rx[2] << 8));
     xyz[1] = (int16_t)(rx[3] | (rx[4] << 8));
@@ -156,12 +172,13 @@ bool idOk(Sensor s) {                  // chip ID right 10 times in a row (tests
   for (int i = 0; i < 10; i++) {
     if (s == S_ADXL && readReg(AX_DEVID) != AX_ID) return false;
     if (s == S_LIS && readReg(LIS_WHO) != LIS_ID) return false;
+    if (s == S_DSH && readReg(LIS_WHO) != DSH_ID) return false;
   }
   return true;
 }
 
 bool writeOk(Sensor s) {               // write a register and read it back (tests SDA)
-  const uint8_t reg = (s == S_LIS) ? LIS_REF : 0x1E;   // LIS3DH REFERENCE / ADXL345 OFSX: safe to change
+  const uint8_t reg = (s == S_LIS) ? LIS_REF : (s == S_DSH) ? DSH_OFF_X : 0x1E;   // offset/reference registers: safe to change
   bool ok = true;
   const uint8_t tests[2] = {0x5A, 0xA5};
   for (uint8_t v : tests) {
@@ -210,15 +227,18 @@ void selfCheckADXL() {                 // keep the probe still for 1 second
                 stOk ? "PASSED (the chip works)" : "not clear (keep it still; if this repeats, the chip may be damaged)");
 }
 
-void lisReadG(float* g, float gPerStep) {   // newest LIS3DH reading in g (FIFO off)
-  uint8_t tx[7] = {(uint8_t)(LIS_OUT | 0xC0), 0, 0, 0, 0, 0, 0};
+void lisReadG(float* g, float gPerStep) {   // newest LIS3DH / LIS3DSH reading in g (FIFO off)
+  uint8_t tx[7] = {(uint8_t)(LIS_OUT | (sensor == S_DSH ? 0x80 : 0xC0)), 0, 0, 0, 0, 0, 0};
   uint8_t rx[7];
   SPI.beginTransaction(spiSet);
   digitalWrite(PIN_CS, LOW);
   SPI.transferBytes(tx, rx, 7);
   digitalWrite(PIN_CS, HIGH);
   SPI.endTransaction();
-  for (int a = 0; a < 3; a++) g[a] = ((int16_t)(rx[1 + 2 * a] | (rx[2 + 2 * a] << 8)) >> 4) * gPerStep;
+  for (int a = 0; a < 3; a++) {
+    int16_t raw = (int16_t)(rx[1 + 2 * a] | (rx[2 + 2 * a] << 8));
+    g[a] = (sensor == S_DSH ? raw : (raw >> 4)) * gPerStep;   // LIS3DSH 16-bit, LIS3DH 12-bit
+  }
 }
 
 void lisAverage(float* m, int n) {
@@ -226,27 +246,33 @@ void lisAverage(float* m, int n) {
   float g[3];
   for (int i = 0; i < n; i++) {
     delay(12);
-    lisReadG(g, 0.001f);
+    lisReadG(g, sensor == S_DSH ? 0.00006f : 0.001f);     // both at +-2 g
     for (int a = 0; a < 3; a++) m[a] += g[a];
   }
   for (int a = 0; a < 3; a++) m[a] /= n;
 }
 
-void selfCheckLIS() {                  // keep the probe still for 1 second
+void selfCheckLIS() {                  // LIS3DH or LIS3DSH; keep the probe still for 1 second
   writeReg(LIS_FIFO_CTRL, 0x00);       // FIFO off
-  writeReg(LIS_REG5, 0x00);
-  writeReg(LIS_REG1, 0x57);            // 100 readings per second, X Y Z on
-  writeReg(LIS_REG4, 0x88);            // block update, 12-bit, +-2 g: 1 mg per step
+  if (sensor == S_DSH) {
+    writeReg(DSH_REG6, 0x10);          // FIFO off, registers step on by themselves
+    writeReg(DSH_REG4, 0x6F);          // 100 readings per second, block update, X Y Z on
+    writeReg(DSH_REG5, 0x00);          // +-2 g: 0.06 mg per step
+  } else {
+    writeReg(LIS_REG5, 0x00);
+    writeReg(LIS_REG1, 0x57);          // 100 readings per second, X Y Z on
+    writeReg(LIS_REG4, 0x88);          // block update, 12-bit, +-2 g: 1 mg per step
+  }
   delay(100);
   float a[3], b[3];
   lisAverage(a, 20);
   float g = sqrtf(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
   Serial.printf("  Gravity: x %.2f  y %.2f  z %.2f g, total %.2f g: %s\n", a[0], a[1], a[2], g,
                 (g > 0.8f && g < 1.2f) ? "OK" : "looks wrong (should be about 1.00)");
-  writeReg(LIS_REG4, 0x88 | 0x02);     // self-test 0 on
+  if (sensor == S_DSH) writeReg(DSH_REG5, 0x02); else writeReg(LIS_REG4, 0x88 | 0x02);   // self-test on
   delay(100);
   lisAverage(b, 20);
-  writeReg(LIS_REG4, 0x88);            // self-test off
+  if (sensor == S_DSH) writeReg(DSH_REG5, 0x00); else writeReg(LIS_REG4, 0x88);          // self-test off
   delay(100);
   bool ok = true;
   float d[3];
@@ -268,10 +294,10 @@ bool sensorStart(bool loud) {
   bool idSeen = false, writeBad = false;
   for (uint32_t hz : SPEEDS) {
     spiSet = SPISettings(hz, MSBFIRST, SPI_MODE3);
-    writeReg(0x31, 0x0B);              // ADXL345: 4-wire SPI (a LIS3DH ignores this register)
+    // (no writes before the chip is known: ST chips must not have reserved registers written)
     uint8_t ax = readReg(AX_DEVID), lis = readReg(LIS_WHO);
     if (hz == SPEEDS[0]) { firstAx = ax; firstLis = lis; }
-    Sensor s = idOk(S_ADXL) ? S_ADXL : idOk(S_LIS) ? S_LIS : S_NONE;
+    Sensor s = idOk(S_ADXL) ? S_ADXL : idOk(S_LIS) ? S_LIS : idOk(S_DSH) ? S_DSH : S_NONE;
     if (s == S_NONE) continue;
     idSeen = true;
     if (!writeOk(s)) { writeBad = true; continue; }
@@ -285,16 +311,23 @@ bool sensorStart(bool loud) {
       if (idSeen && writeBad)
         Serial.println("The sensor answers, but it cannot be written to: check the SDA wire (D10).");
       else
-        Serial.printf("No sensor answering (ADXL345 ID 0x%02X should be 0xE5, LIS3DH ID 0x%02X should be 0x33).\n"
+        Serial.printf("No sensor answering (ADXL345 ID 0x%02X should be 0xE5; LIS3DH / LIS3DSH ID 0x%02X should be 0x33 / 0x3F).\n"
                       "  0x00 or 0xFF: no answer. Check VCC, GND, CS (D3), SCL (D8), SDO (D9).\n", firstAx, firstLis);
     }
     return false;
   }
   if (loud) {
     Serial.printf("%s found, SPI at %.1f MHz\n", sensorName(), spiHz / 1e6);
-    if (sensor == S_LIS) selfCheckLIS(); else selfCheckADXL();
+    if (sensor == S_ADXL) selfCheckADXL(); else selfCheckLIS();
   }
-  if (sensor == S_LIS) {
+  if (sensor == S_DSH) {
+    writeReg(LIS_FIFO_CTRL, 0x00);     // FIFO bypass (empties it)
+    writeReg(DSH_REG6, 0x10);
+    writeReg(DSH_REG4, 0x97);          // 1600 readings per second, X Y Z on
+    writeReg(DSH_REG5, 0x18);          // +-8 g, filter 800 Hz
+    writeReg(DSH_REG6, 0x50);          // FIFO on, registers step on by themselves
+    writeReg(LIS_FIFO_CTRL, 0x40);     // stream mode
+  } else if (sensor == S_LIS) {
     writeReg(LIS_FIFO_CTRL, 0x00);     // FIFO bypass (empties it)
     writeReg(LIS_REG1, 0x97);          // 1344 readings per second, X Y Z on
     writeReg(LIS_REG4, LIS_REG4_FAST); // 12-bit, +-8 g
@@ -398,8 +431,8 @@ void lookForSensor() {                 // while simulating: is the sensor there 
   if (millis() - lastSensorLook < 5000) return;
   lastSensorLook = millis();
   spiSet = SPISettings(500000, MSBFIRST, SPI_MODE3);
-  writeReg(0x31, 0x0B);
-  if (readReg(AX_DEVID) != AX_ID && readReg(LIS_WHO) != LIS_ID) return;
+  uint8_t who = readReg(LIS_WHO);
+  if (readReg(AX_DEVID) != AX_ID && who != LIS_ID && who != DSH_ID) return;
   Serial.println("The sensor answered! Checking it...");
   if (sensorStart(true)) {
     mode = MODE_REAL;
@@ -455,7 +488,8 @@ void printMac(const uint8_t* m) {
 }
 
 const char* modeName() {
-  return mode == MODE_REAL ? (sensor == S_LIS ? "REAL LIS3DH" : "REAL ADXL345") : mode == MODE_SIM ? "SIMULATED" : "NO SENSOR";
+  return mode == MODE_REAL ? (sensor == S_DSH ? "REAL LIS3DSH" : sensor == S_LIS ? "REAL LIS3DH" : "REAL ADXL345")
+                           : mode == MODE_SIM ? "SIMULATED" : "NO SENSOR";
 }
 
 void setup() {
@@ -470,7 +504,7 @@ void setup() {
   pinMode(PIN_RF_ANT, OUTPUT);
   digitalWrite(PIN_RF_ANT, LOW);        // LOW = built-in antenna, HIGH = U.FL connector
   delay(1800);                          // time for the USB serial to connect
-  Serial.println("\nVibBox wireless probe: XIAO ESP32-C6 + ADXL345 or LIS3DH v0.5");
+  Serial.println("\nVibBox wireless probe: XIAO ESP32-C6 + ADXL345, LIS3DH or LIS3DSH v0.6");
 
   pinMode(PIN_CS, OUTPUT);
   digitalWrite(PIN_CS, HIGH);

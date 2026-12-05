@@ -60,7 +60,7 @@ Electronics: XIAO ESP32-C6, GY-291 ADXL345, LiPo 602030 (300 mAh, with protectio
 
 | Sketch | Board | Status |
 |---|---|---|
-| `vibbox_probe_xiao_c6` | XIAO ESP32-C6 + ADXL345 (board "XIAO_ESP32C6", USB CDC On Boot: Enabled) | v0.5: ADXL345 or LIS3DH (found by itself; LIS3DH 1344 readings/s, ±8 g). Runs on the XIAO (battery + switch tested); sends a simulated 40 Hz wave until a working sensor answers |
+| `vibbox_probe_xiao_c6` | XIAO ESP32-C6 + ADXL345 (board "XIAO_ESP32C6", USB CDC On Boot: Enabled) | v0.6: ADXL345, LIS3DH or LIS3DSH (found by itself; LIS3DH 1344 readings/s, LIS3DSH 1600/s, both ±8 g). Runs on the XIAO (battery + switch tested); sends a simulated 40 Hz wave until a working sensor answers |
 | `adxl345_live_test` | XIAO ESP32-C6 **or** ESP32 devkit + ADXL345: live X / Y / Z in g, no station needed | compiles for both, not run yet |
 | `xiao_adxl345_wire_finder` | XIAO ESP32-C6 + ADXL345: finds swapped or missing wires when the chip ID is 0x00 / 0xFF | compiles, not run yet |
 | `vibbox_station_web_test` | ESP32 devkit (receiver) | works: own Wi-Fi "VibTest", page at http://192.168.4.1 |

@@ -7,7 +7,7 @@ Upload one sketch to each ESP32:
   vibbox_probe_adxl345_test -> the probe ESP32 with the ADXL345 (for the built probe).
                               Same pins: VCC->3V3 GND->GND CS->D5 SCL->D18 SDA->D23 SDO->D19
                               It reads 3200 times a second, so one block is about 1.3 s.
-  vibbox_probe_xiao_c6     -> the wireless probe: XIAO ESP32-C6 + ADXL345 or LIS3DH (v0.5, finds which).
+  vibbox_probe_xiao_c6     -> the wireless probe: XIAO ESP32-C6 + ADXL345, LIS3DH or LIS3DSH (v0.6, finds which).
                               Board XIAO_ESP32C6, USB CDC On Boot: Enabled.
                               No sensor answering? It sends a SIMULATED 40 Hz wave so you can
                               test the radio link and the page. It switches to real data by itself.
@@ -15,7 +15,7 @@ Upload one sketch to each ESP32:
 
 Quick sensor checks (no station needed, Serial Monitor 115200):
   adxl345_live_test        -> XIAO ESP32-C6 or the big ESP32 board: shows X, Y, Z in g live.
-  lis3dh_live_test         -> the same for a LIS3DH board (e.g. WCMCU-LIS3DH): same 6 wires and pins.
+  lis3dh_live_test         -> the same for a LIS3DH or LIS3DSH board (finds which): same 6 wires and pins.
   lis3dh_library_test      -> LIS3DH check with the Adafruit LIS3DH library (install it first); XIAO or big ESP32.
   i2c_sensor_finder        -> the simplest check (I2C, same 6 wires as SPI): finds a LIS3DH, ADXL345 or MPU6050.
                               Flat, chip up: Z about +1.00. It picks the pins for the board you choose.

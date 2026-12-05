@@ -1,5 +1,6 @@
-// LIS3DH live test (no station needed)   v0.1  -  XIAO ESP32-C6 or the big ESP32 board
-// For the WCMCU-LIS3DH board (or any LIS3DH board with CS / SDO / SCL / SDA pins).
+// LIS3DH / LIS3DSH live test (no station needed)   v0.2  -  XIAO ESP32-C6 or the big ESP32 board
+// For LIS3DH boards (ID 0x33, e.g. the blue one) and LIS3DSH boards (ID 0x3F, e.g. the purple one).
+// It finds out which chip it is by itself.
 // At the start: chip ID and the chip's own self-test (keep it still for 1 s).
 // Then shows X, Y, Z in g, 10 times a second. Use it to find the axes:
 //   Lying flat, chip side up:  Z about +1.00, X and Y about 0.00
@@ -34,6 +35,10 @@ const uint8_t LIS3DH_ID = 0x33;
 // CTRL_REG4: block update (0x80) + high resolution 12-bit (0x08), +-2 g -> 1 mg per step
 const uint8_t REG4_NORMAL = 0x88;
 const float G_PER_STEP = 0.001;        // +-2 g, 12-bit high-resolution mode
+// LIS3DSH registers (a different chip with a similar name)
+const uint8_t DSH_ID = 0x3F, DSH_REG4 = 0x20, DSH_REG5 = 0x24;
+const float DSH_G_PER_STEP = 0.00006;  // +-2 g, 16-bit: 0.06 mg per step
+uint8_t chipId = 0;                    // 0x33 = LIS3DH, 0x3F = LIS3DSH
 
 SPISettings spiSet(1000000, MSBFIRST, SPI_MODE3);    // 1 MHz: safe with hand-soldered wires (chip max 10 MHz)
 bool sensorOk = false;
@@ -59,7 +64,8 @@ void writeReg(uint8_t reg, uint8_t val) {
 }
 
 void readXYZ(float* g) {               // newest reading, in g
-  uint8_t tx[7] = {OUT_X_L | 0xC0, 0, 0, 0, 0, 0, 0};   // bit 7 = read, bit 6 = next registers too
+  // bit 7 = read; LIS3DH: bit 6 = next registers too; LIS3DSH: steps on by itself (bit 6 is part of the address)
+  uint8_t tx[7] = {(uint8_t)(OUT_X_L | (chipId == DSH_ID ? 0x80 : 0xC0)), 0, 0, 0, 0, 0, 0};
   uint8_t rx[7];
   SPI.beginTransaction(spiSet);
   digitalWrite(PIN_CS, LOW);
@@ -68,7 +74,8 @@ void readXYZ(float* g) {               // newest reading, in g
   SPI.endTransaction();
   for (int a = 0; a < 3; a++) {
     int16_t raw = (int16_t)(rx[1 + 2 * a] | (rx[2 + 2 * a] << 8));
-    g[a] = (raw >> 4) * G_PER_STEP;    // 12-bit value, left-aligned in 16 bits
+    g[a] = (chipId == DSH_ID) ? raw * DSH_G_PER_STEP     // 16-bit
+                              : (raw >> 4) * G_PER_STEP; // 12-bit value, left-aligned in 16 bits
   }
 }
 
@@ -86,10 +93,12 @@ void average(float* m, int n) {        // average of n readings (100 per second)
 void selfTest() {                      // the chip pushes its own tiny mass: the readings must move
   float a[3], b[3];
   average(a, 20);
-  writeReg(CTRL_REG4, REG4_NORMAL | 0x02);   // self-test 0 on
+  if (chipId == DSH_ID) writeReg(DSH_REG5, 0x02);   // LIS3DSH: self-test (positive) on
+  else writeReg(CTRL_REG4, REG4_NORMAL | 0x02);      // LIS3DH: self-test 0 on
   delay(100);
   average(b, 20);
-  writeReg(CTRL_REG4, REG4_NORMAL);          // self-test off
+  if (chipId == DSH_ID) writeReg(DSH_REG5, 0x00);   // self-test off
+  else writeReg(CTRL_REG4, REG4_NORMAL);
   delay(100);
   float d[3];
   bool ok = true;
@@ -103,16 +112,23 @@ void selfTest() {                      // the chip pushes its own tiny mass: the
 
 bool startSensor() {
   uint8_t id = readReg(WHO_AM_I);
-  if (id != LIS3DH_ID) {
-    if (id == 0xE5)
-      Serial.println("Chip ID 0xE5: that is an ADXL345, not a LIS3DH. Use adxl345_live_test.");
+  if (id != LIS3DH_ID && id != DSH_ID) {
+    if (readReg(0x00) == 0xE5)
+      Serial.println("Chip ID 0xE5: that is an ADXL345. Use adxl345_live_test.");
     else
-      Serial.printf("LIS3DH chip ID 0x%02X (should be 0x33): not answering. Check the 6 wires (0x00 or 0xFF = a wire is off).\n", id);
+      Serial.printf("Chip ID 0x%02X (LIS3DH = 0x33, LIS3DSH = 0x3F): not answering. Check the 6 wires (0x00 or 0xFF = a wire is off).\n", id);
     return false;
   }
-  Serial.println("LIS3DH chip ID 0x33: OK");
-  writeReg(CTRL_REG1, 0x57);           // 100 readings per second, X Y Z on, normal power
-  writeReg(CTRL_REG4, REG4_NORMAL);    // +-2 g, 12-bit
+  chipId = id;
+  if (id == DSH_ID) {
+    Serial.println("LIS3DSH chip ID 0x3F: OK");
+    writeReg(DSH_REG4, 0x67);          // 100 readings per second, X Y Z on
+    writeReg(DSH_REG5, 0x00);          // +-2 g, filter 800 Hz, no self-test
+  } else {
+    Serial.println("LIS3DH chip ID 0x33: OK");
+    writeReg(CTRL_REG1, 0x57);         // 100 readings per second, X Y Z on, normal power
+    writeReg(CTRL_REG4, REG4_NORMAL);  // +-2 g, 12-bit
+  }
   delay(100);
   selfTest();
   return true;
@@ -126,7 +142,7 @@ void setup() {
   pinMode(PIN_LED, OUTPUT);
   digitalWrite(PIN_LED, !LED_ON);      // LED off
   delay(1500);                         // time for the USB serial to connect
-  Serial.println("\nLIS3DH live test v0.1");
+  Serial.println("\nLIS3DH / LIS3DSH live test v0.2");
   pinMode(PIN_CS, OUTPUT);
   digitalWrite(PIN_CS, HIGH);
   SPI.begin(PIN_SCK, PIN_MISO, PIN_MOSI, -1);
@@ -151,7 +167,7 @@ void loop() {
   static uint32_t tCheck = 0;          // once every 5 s: is the sensor still there?
   if (millis() - tCheck > 5000) {
     tCheck = millis();
-    if (readReg(WHO_AM_I) != LIS3DH_ID) { Serial.println("The sensor stopped answering. Check the wires."); sensorOk = false; }
+    if (readReg(WHO_AM_I) != chipId) { Serial.println("The sensor stopped answering. Check the wires."); sensorOk = false; }
   }
   delay(100);
 }
