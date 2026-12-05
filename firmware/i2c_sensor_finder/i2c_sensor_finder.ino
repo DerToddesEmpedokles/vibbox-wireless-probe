@@ -1,9 +1,10 @@
-// I2C sensor finder   v0.2  -  big ESP32 board or XIAO ESP32-C6
+// I2C sensor finder   v0.3  -  big ESP32 board or XIAO ESP32-C6
 // The simplest check: is the sensor chip alive at all? Uses I2C (4 wires) instead of SPI (6 wires).
 // It looks at every I2C address every 3 s and names what it finds:
 //   0x18 / 0x19 -> LIS3DH (checks its ID: 0x33)
 //   0x53 / 0x1D -> ADXL345 (checks its ID: 0xE5)
 //   0x68 / 0x69 -> MPU6050 (checks its ID: 0x68)
+//   0x1C / 0x1E -> a magnetometer (compass), NOT an accelerometer: LIS3MDL (ID 0x3D) or HMC5883L ("H43")
 // If it finds the chip here, the chip works and the problem was the SPI wiring.
 //
 // Serial Monitor at 115200. Press the EN / RESET button once after opening it.
@@ -47,8 +48,18 @@ void name(uint8_t a) {
   } else if (a == 0x68 || a == 0x69) {
     id = readReg(a, 0x75);
     Serial.printf("  0x%02X: MPU6050? chip ID 0x%02X -> %s\n", a, id & 0xFF, (id & 0x7E) == 0x68 ? "YES, MPU6050 alive" : "an MPU-family chip");
+  } else if (a == 0x1C || a == 0x1E) {
+    id = readReg(a, 0x0F);
+    int h = readReg(a, 0x0A), h2 = readReg(a, 0x0B), h3 = readReg(a, 0x0C);
+    if (id == 0x3D)
+      Serial.printf("  0x%02X: LIS3MDL (chip ID 0x3D) = a MAGNETOMETER (compass), not an accelerometer!\n", a);
+    else if (h == 0x48 && h2 == 0x34 && h3 == 0x33)
+      Serial.printf("  0x%02X: HMC5883L (ID \"H43\") = a MAGNETOMETER (compass), not an accelerometer!\n", a);
+    else
+      Serial.printf("  0x%02X: a magnetometer address (reg 0x0F = 0x%02X, 0x0A = 0x%02X): not an accelerometer\n",
+                    a, id & 0xFF, h & 0xFF);
   } else {
-    Serial.printf("  0x%02X: something else answers\n", a);
+    Serial.printf("  0x%02X: something else answers (reg 0x0F = 0x%02X)\n", a, readReg(a, 0x0F) & 0xFF);
   }
 }
 
@@ -58,7 +69,7 @@ void setup() {
   Serial.setTxTimeoutMs(0);
 #endif
   delay(1500);
-  Serial.println("\nI2C sensor finder v0.2");
+  Serial.println("\nI2C sensor finder v0.3");
   pinMode(PIN_CS, OUTPUT);
   digitalWrite(PIN_CS, HIGH);          // CS high = I2C mode
   pinMode(PIN_SDO, OUTPUT);
