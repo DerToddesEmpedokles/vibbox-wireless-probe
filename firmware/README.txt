@@ -17,6 +17,7 @@ Quick sensor checks (no station needed, Serial Monitor 115200):
   adxl345_live_test        -> XIAO ESP32-C6 or the big ESP32 board: shows X, Y, Z in g live.
   lis3dh_live_test         -> the same for a LIS3DH board (e.g. WCMCU-LIS3DH): same 6 wires and pins.
   lis3dh_library_test      -> LIS3DH check with the Adafruit LIS3DH library (install it first); XIAO or big ESP32.
+  i2c_sensor_finder        -> the simplest check (4 wires, I2C): finds a LIS3DH, ADXL345 or MPU6050.
                               Flat, chip up: Z about +1.00. It picks the pins for the board you choose.
   xiao_adxl345_wire_finder -> XIAO ESP32-C6: if the chip ID is 0x00 or 0xFF, it tries every way
                               the 4 signal wires could be plugged in and tells you which wire is wrong.
