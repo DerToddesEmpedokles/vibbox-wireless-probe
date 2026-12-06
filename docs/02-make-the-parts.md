@@ -6,8 +6,8 @@
 
 | # | Part | Qty | File | Print |
 |---|---|---|---|---|
-| 1b | Base, PLA, with a 10-32 nut (bench only) | 1 | [`print/v2_base_PLA_45x36x8.stl`](../print/v2_base_PLA_45x36x8.stl) | bottom on the bed, **100 %** (or 6 walls + 60 %) |
-| 1c | Base, PLA, with a 10-32 heat-set insert (bench only) | 1 | [`print/v2_base_PLA_insert_45x36x8.stl`](../print/v2_base_PLA_insert_45x36x8.stl) | bottom on the bed, **100 %** |
+| 1b | Base, PLA, with an M5 nut (bench only) | 1 | [`print/v2_base_PLA_45x36x8.stl`](../print/v2_base_PLA_45x36x8.stl) | bottom on the bed, **100 %** (or 6 walls + 60 %) |
+| 1c | Base, PLA, with an M5 × 6 × 7 heat-set insert (bench only) | 1 | [`print/v2_base_PLA_insert_45x36x8.stl`](../print/v2_base_PLA_insert_45x36x8.stl) | bottom on the bed, **100 %** |
 | 2 | Spacer Ø7 × 4 | 4 | [`print/v2_spacer_x4.stl`](../print/v2_spacer_x4.stl) | standing up, **100 %** (squeezed by the bolts) |
 | 3 | Holder plate | 1 | [`print/v2_holder.stl`](../print/v2_holder.stl) | plate face down, 4 walls, 30–50 % |
 | 4a | Cap, rocker upright (33.1 tall) | 1 | [`print/v2_cap_rocker_upright.stl`](../print/v2_cap_rocker_upright.stl) | roof on the bed, 3–5 walls, 15–25 % |
@@ -51,7 +51,7 @@ Origin = stud axis. +y points to the USB-C side, which the small R1 notch in the
 
 ![Sheet 3: PLA base](images/sheet-3.png)
 
-Same holes as the aluminium base. Printed plastic can't hold a thread, so the centre has a hex pocket for a **10-32 UNF nut** (not M5: the shaker stud's 10-32 end only cross-threads in an M5 nut). Do this **first**, before the sensor goes on:
+Same holes as the aluminium base. Printed plastic can't hold a thread, so the centre has a hex pocket for an **M5 nut** (8 mm across flats, 4 mm thick). The PLA bases are M5 by choice; the PCB shaker stud is 10-32, which screws into M5 but sits loose, so use the aluminium base (10-32) for real measurements. Do this **first**, before the sensor goes on:
 
 1. Drop the nut into the hex pocket, flat on the floor. The hex stops it turning.
 2. Kapton tape over the nut, so no glue gets into its thread.
@@ -62,7 +62,7 @@ Same holes as the aluminium base. Printed plastic can't hold a thread, so the ce
 
 The thin hard epoxy and the Kapton film don't damp the signal in our band (up to 1.6 kHz); soft or thick layers would. The weak part here is the PLA itself, which is why this base is for bench tests only.
 
-**Brass insert instead of the nut:** [`print/v2_base_PLA_insert_45x36x8.stl`](../print/v2_base_PLA_insert_45x36x8.stl) has a tapered hole in the **bottom** face: Ø6.8 at the face, Ø6.0 at 5.7 mm, 6.5 mm deep, with 1.5 mm of plastic left above it under the sensor. It is sized for a tapered 10-32 heat-set insert like McMaster 93365A154 (5.7 mm long, 6.9 / 7.5 mm outside). Base upside down on the table, insert on the hole, press it in with a hot soldering iron (no solder) until it is flush with the bottom. The stud then screws into the insert from below. Another insert: change `INS_*` in [`cad/probe_v2.py`](../cad/probe_v2.py) and run the scripts again. The aluminium base needs neither: its tapped thread holds the stud, and the magnet's 10-32 stud goes into the same hole.
+**Brass insert instead of the nut:** [`print/v2_base_PLA_insert_45x36x8.stl`](../print/v2_base_PLA_insert_45x36x8.stl) has a straight Ø6.4 hole in the **bottom** face, 6.8 mm deep, with 1.2 mm of plastic left above it under the sensor. It is sized for the **M5 × 6 × 7** insert from the kit (M5 thread, 6 long, 7 outside). Base upside down on the table, insert on the hole, press it in with a hot soldering iron (no solder) until it is flush with the bottom. The stud then screws into the insert from below. Another insert: change `INS_*` in [`cad/probe_v2.py`](../cad/probe_v2.py) and run the scripts again. The aluminium base needs neither: its tapped thread holds the stud, and the magnet's 10-32 stud goes into the same hole.
 
 ## Holder plate and spacers
 

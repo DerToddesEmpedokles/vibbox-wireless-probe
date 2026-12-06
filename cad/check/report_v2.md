@@ -1,6 +1,6 @@
 # Test bench report: VibBox probe v2 (switch: rocker, cap 33.1 tall)
 
-**Result: PASS**: 48 checks, 0 fail, 3 warning.
+**Result: PASS**: 52 checks, 0 fail, 5 warning.
 
 
 ## 1 Interference
@@ -40,7 +40,7 @@
 
 | Check | Result | Detail |
 |---|---|---|
-| M2 x 12 (2x): through the nut | PASS | tip z=12.0, nut top z=11.3; tip under the pocket ceiling z=14.5 |
+| M2 x 12 (2x): through the nut | PASS | tip z=12.0, nut top z=11.5; tip under the pocket ceiling z=14.5 |
 | M2 x 6 (3x): thread in the plate | PASS | wall 2.0 + gap 0.5, so 3.5 mm in a 7 mm pilot |
 | bottom stays flat | PASS | all heads countersunk from below, flush |
 
@@ -49,11 +49,15 @@
 | Check | Result | Detail |
 |---|---|---|
 | chip on the stud axis | PASS | chip centre at (0.0, 0.0) |
-| room for sensor wires under the plate | PASS | 4.8 mm above the board top inside the pocket, 2.3 mm outside it |
-| board never touches holder or cap | PASS | tallest part (nut) z=11.3, pocket ceiling z=14.5 |
+| room for sensor wires under the plate | PASS | 4.6 mm above the board top inside the pocket, 2.1 mm outside it |
+| board never touches holder or cap | PASS | tallest part (nut) z=13.4, pocket ceiling z=14.5 |
 | stud thread room (081A08) | PASS | 4.8 mm of 10-32 under the set screw; the stud's 10-32 end must stick out <= 4.5 mm |
-| insert base: stud thread room | PASS | insert 5.7 mm long (stud needs <= 4.5); hole 6.8 -> 6.0, 6.5 deep, 1.5 mm of plastic above it under the sensor |
-| insert base: insert size | WARN | sized for a McMaster 93365A154-type 10-32 tapered insert (5.7 long, 7.5 outside): check yours |
+| insert base: stud thread room | PASS | M5 insert 6.0 mm long (stud needs <= 4.5); hole 6.4, 6.8 deep, 1.2 mm of plastic above it under the sensor |
+| PLA nut base: stud thread room | PASS | M5 nut 4 mm thick at z 1.5-5.5, epoxy above it |
+| PLA bases are M5 | WARN | the user's choice: the 081A08 shaker stud is 10-32, which sits loose in M5 (the aluminium base stays 10-32) |
+| insert base: insert size | WARN | sized for the kit's M5 x 6 x 7 insert (hole 6.4 straight): test-fit, kits vary |
+| sensor pin strip under the holder | PASS | strip + pin stubs end at z 13.4; with 1 mm for the wires 0.8 mm under the 3.2 mm channel ceiling (plate left above it: 0.8 mm) |
+| WCMCU sensor sizes | WARN | from photos (+-0.5 mm): holes 22.5 apart; measure them before the final print |
 | holder clear of the cap wall | PASS | gap 0.50 mm (x), 0.50 mm (y) |
 | battery, XIAO (incl. USB port), spacers >= 0.2 mm from the wall | PASS | all clear |
 | spare: battery width (wall to rib) | PASS | 1.1 mm |
@@ -67,19 +71,19 @@
 | spare: rocker tabs above the plate | PASS | 2.5 mm |
 | spare: rocker frame above the +x cap screw head | PASS | 0.6 mm |
 | spare: rocker tab ends to the XIAO stop rib (x) | PASS | 1.6 mm |
-| spare: sensor board, each side in the pocket | PASS | 1.5 mm |
+| spare: sensor board, each side in the pocket | PASS | 0.6 mm |
 | spare: USB plug rubber, each side in the window | PASS | 0.7 mm |
 
 ## 5 Print
 
 | Check | Result | Detail |
 |---|---|---|
-| holder: pocket bridge | PASS | plate face down, pocket ceiling bridges 18.8 mm (max 20) |
+| holder: pocket bridge | PASS | plate face down, pocket ceiling bridges 13.2 mm across (max 20) |
 | cap: USB window bridge | PASS | roof down, window bridges 13.4 mm |
 | thin rib between battery and XIAO | PASS | 0.8 mm wide (min 0.8 for a 0.4 nozzle) |
-| base_PLA: one valid solid | PASS | 1 solid, 11.85 cm3 |
-| base_PLA_insert: one valid solid | PASS | 1 solid, 12.22 cm3 |
-| holder: one valid solid | PASS | 1 solid, 3.11 cm3 |
+| base_PLA: one valid solid | PASS | 1 solid, 12.00 cm3 |
+| base_PLA_insert: one valid solid | PASS | 1 solid, 12.21 cm3 |
+| holder: one valid solid | PASS | 1 solid, 3.18 cm3 |
 | cap: one valid solid | PASS | 1 solid, 9.66 cm3 |
 | spacer: one valid solid | PASS | 1 solid, 0.12 cm3 |
 
@@ -94,13 +98,13 @@
 ## Mass breakdown (g)
 
 - base alu: 33.3
-- base PLA: 14.7
+- base PLA: 14.9
 - holder: 3.9
 - 4 spacers: 0.6
 - cap: 12.3
 - LiPo 602030: 6.5
 - XIAO C6: 2.0
-- GY-291: 1.5
+- sensor board: 1.2
 - switch: 2.0
 - 4 x M3x16 + nuts: 5.0
 - 2 x M2x12 + nuts: 1.2

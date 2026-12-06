@@ -18,30 +18,59 @@ BASE_T = 8.0
 BT = BASE_T
 UNF_DRILL = 4.0            # 10-32 UNF tap drill, tapped through
 SET_SCREW_L = 3.2          # 10-32 x 1/8" set screw on top = stud stop
-NUT1032_AF, NUT1032_T = 9.53, 3.18
-NUT1032_POCKET_AF = 9.8
+# PLA bases (bench only): M5 stud thread, the user's choice (2026-12-06). The aluminium base stays 10-32 UNF.
+# Note: the PCB 081A08 shaker stud is 10-32; in an M5 thread it screws in but sits loose.
+PLA_STUD = "M5"
+NUT_PLA_AF, NUT_PLA_T = 8.0, 4.0        # M5 hex nut (DIN 934)
+NUT_PLA_POCKET_AF = 8.3
 PLA_NUT_FLOOR = 1.5
-PLA_CLEAR_1032 = 5.2
-# PLA base, option 2: a 10-32 heat-set brass insert pressed in from the bottom (instead of the glued nut).
-# Sized for a tapered 10-32 heat-set insert like McMaster 93365A154: 0.225" (5.7 mm) long, outside
-# 0.272" / 0.297" (6.9 / 7.5 mm), hole 0.267" (6.8 mm) max at the mouth, 8 deg taper, plastic >= 6.5 mm.
-# Other inserts: change these numbers (outside diameter, length) and run the scripts again.
-INS_L = 5.72
-INS_OD_MOUTH, INS_OD_DEEP = 7.54, 6.91   # insert outside: wide end at the bottom face, narrow end inside
-INS_HOLE_MOUTH = 6.8                     # printed hole at the bottom face
-INS_HOLE_DEEP = INS_HOLE_MOUTH - 2 * INS_L * math.tan(math.radians(4.0))   # 8 deg included taper
-INS_HOLE_DEPTH = 6.5                     # 0.8 deeper than the insert, for the melted plastic
+PLA_CLEAR = 5.5                          # M5 clearance through the floor
+# PLA base, option 2: an M5 x 6 x 7 brass heat-set insert (from the user's insert kit: M5, 6 long, 7 outside),
+# pressed in from the bottom with a soldering iron. Straight printed hole, a bit smaller than the insert.
+INS_L = 6.0
+INS_OD_MOUTH, INS_OD_DEEP = 7.0, 7.0     # insert outside (straight knurl)
+INS_HOLE_MOUTH = 6.4                     # printed hole at the bottom face
+INS_HOLE_DEEP = 6.4
+INS_HOLE_DEPTH = 6.8                     # 0.8 deeper than the insert, for the melted plastic
 
-# ---------------- sensor GY-291 (header removed) ----------------
-GY_L, GY_W, GY_T = 20.4, 15.8, 1.6     # long side along x
-GY_PARTS_H = 1.5
-CHIP_DY = 1.2                          # chip is 1.2 mm from board centre toward the holes (+y)
-BOARD_C = (0.0, -CHIP_DY)              # so the chip sits on the stud axis
-GY_HOLE_DX, GY_HOLE_DY = 7.5, 5.5      # holes from board centre (holes on +y, pads on -y)
-GY_HOLES = [(sx * GY_HOLE_DX, BOARD_C[1] + GY_HOLE_DY) for sx in (-1, 1)]
-EPOXY = 0.1
+# ---------------- sensor board ----------------
+# "wcmcu": purple WCMCU-LIS3DH board (the chip on the user's board answers as a LIS3DSH, ID 0x3F).
+#          11 pins in a row, 2 holes on the other long edge. Long side along y, pins toward +x,
+#          VCC end toward -y (next to the wire hole). Sizes from the user's photos, scaled by the
+#          2.54 mm pin pitch (+-0.5 mm): holes 22.5 apart, pad row 8.0 from the hole line,
+#          chip 1.8 toward the pads and 0.25 toward VCC from the middle of the holes, board about 28 x 12.
+#          Header: black strip stays on the chip side, long pins cut about 1 mm above it, back pins snipped flush.
+# "gy291": GY-291 ADXL345, header removed (the first design).
+SENSOR_KIND = os.environ.get("VIBBOX_SENSOR", "wcmcu")
+assert SENSOR_KIND in ("wcmcu", "gy291"), SENSOR_KIND
+SENSOR_NAME = "WCMCU-LIS3DH board (LIS3DSH chip)" if SENSOR_KIND == "wcmcu" else "GY-291 (ADXL345)"
+SENSOR_SHORT = "WCMCU sensor" if SENSOR_KIND == "wcmcu" else "GY-291"
 M25_CLR, M25_CSK = 2.4, 4.2          # sensor screws: M2 countersunk (was M2.5)
 M25_NUT_AF, M25_NUT_T = 4.0, 1.6      # M2 nut
+if SENSOR_KIND == "wcmcu":
+    SB_L, SB_W, SB_T = 28.0, 12.0, 1.6     # board: long side, short side, thickness
+    WC_HOLE_SPAN = 22.5                    # hole to hole (long side)
+    WC_PAD_FROM_HOLES = 8.0                # pad row from the hole line
+    WC_HOLE_EDGE = 2.5                     # hole line from its long edge
+    WC_CHIP = (1.8, 0.25)                  # chip from the middle of the holes: toward the pads, toward VCC
+    # map (v toward pads, u toward VCC) from the hole middle to the base: chip on the stud axis
+    def _wc(v, u):
+        return (v - WC_CHIP[0], -(u - WC_CHIP[1]))
+    BOARD_C = (_wc(SB_W / 2 - WC_HOLE_EDGE, 0.0)[0], _wc(0.0, 0.0)[1])   # board centre on the base
+    GY_L, GY_W, GY_T = SB_W, SB_L, SB_T    # size along x, along y (names kept for the other scripts)
+    GY_HOLES = [_wc(0.0, u) for u in (WC_HOLE_SPAN / 2, -WC_HOLE_SPAN / 2)]   # VCC end first (-y)
+    WC_PINS = [_wc(WC_PAD_FROM_HOLES, 12.7 - 2.54 * i) for i in range(11)]  # VCC, GND, SCL, SDA, SDO, CS, INT1, INT2, ADC1-3
+    WC_HEADER_H = 2.5 + 1.0                # black strip + pin stubs left on the chip side
+    GY_PARTS_H = WC_HEADER_H
+    EPOXY = 0.3                            # Kapton + epoxy, fills over the flush-cut pins on the back
+else:
+    GY_L, GY_W, GY_T = 20.4, 15.8, 1.6     # long side along x
+    GY_PARTS_H = 1.5
+    CHIP_DY = 1.2                          # chip is 1.2 mm from board centre toward the holes (+y)
+    BOARD_C = (0.0, -CHIP_DY)              # so the chip sits on the stud axis
+    GY_HOLE_DX, GY_HOLE_DY = 7.5, 5.5      # holes from board centre (holes on +y, pads on -y)
+    GY_HOLES = [(sx * GY_HOLE_DX, BOARD_C[1] + GY_HOLE_DY) for sx in (-1, 1)]
+    EPOXY = 0.1
 
 # ---------------- spacers / holder plate ----------------
 SP_PTS = [(sx * 16.5, sy * 12.0) for sx in (-1, 1) for sy in (-1, 1)]
@@ -54,7 +83,15 @@ PLATE_T = 4.0
 PLATE_TOP = PLATE_Z + PLATE_T          # 16
 PLATE_L, PLATE_W, PLATE_R = LI - 1.0, WI - 1.0, 1.5     # 0.5 mm clearance to the cap
 POCKET_D = 2.5                         # pocket under the plate over the sensor
-POCKET = (-11.7, 11.7, -10.6, 8.2)     # x0, x1, y0, y1
+if SENSOR_KIND == "wcmcu":
+    _bx0, _bx1 = BOARD_C[0] - GY_L / 2, BOARD_C[0] + GY_L / 2
+    _by0, _by1 = BOARD_C[1] - GY_W / 2, BOARD_C[1] + GY_W / 2
+    POCKET = (_bx0 - 0.6, _bx1 + 0.6, _by0 - 0.6, _by1 + 0.6)     # x0, x1, y0, y1
+    HEADER_CH_D = 3.2                                             # deeper channel over the pin strip
+    HEADER_CH = (WC_PINS[0][0] - 1.6, WC_PINS[0][0] + 1.6, WC_PINS[0][1] - 1.75, WC_PINS[-1][1] + 1.75)
+else:
+    POCKET = (-11.7, 11.7, -10.6, 8.2)     # x0, x1, y0, y1
+    HEADER_CH_D, HEADER_CH = 0.0, None
 
 # ---------------- battery + XIAO (side by side) ----------------
 BAT = (-20.0, 0.0, -15.0, 15.0)        # 602030: 20 x 30 x 6, wire end at -y
@@ -147,6 +184,8 @@ def boxp(x0, x1, y0, y1, z0, z1):
 
 def cone(r_bot, r_top, h, x, y, z, up=True):
     d = cq.Vector(0, 0, 1) if up else cq.Vector(0, 0, -1)
+    if abs(r_bot - r_top) < 1e-6:        # straight: a cylinder
+        return cq.Workplane().add(cq.Solid.makeCylinder(r_bot, h, cq.Vector(x, y, z), d))
     return cq.Workplane().add(cq.Solid.makeCone(r_bot, r_top, h, cq.Vector(x, y, z), d))
 
 
@@ -182,8 +221,8 @@ def base_pla():
     b = base_outline()
     b = csk_from_below(b, SP_PTS, M3_CLR, M3_CSK, BASE_T)
     b = csk_from_below(b, GY_HOLES, M25_CLR, M25_CSK, BASE_T)
-    b = b.cut(W0().circle(PLA_CLEAR_1032 / 2).extrude(BASE_T))
-    return b.cut(hexprism(NUT1032_POCKET_AF, BASE_T, 0, 0, PLA_NUT_FLOOR, 30))
+    b = b.cut(W0().circle(PLA_CLEAR / 2).extrude(BASE_T))
+    return b.cut(hexprism(NUT_PLA_POCKET_AF, BASE_T, 0, 0, PLA_NUT_FLOOR, 30))
 
 
 def base_pla_insert():
@@ -194,13 +233,17 @@ def base_pla_insert():
     return b.cut(W0(INS_L - 0.01).circle(INS_HOLE_DEEP / 2).extrude(INS_HOLE_DEPTH - INS_L + 0.01))
 
 
-def insert_1032():
-    """heat-set insert after pressing in: flush with the bottom face, 10-32 thread for the stud"""
-    return cone(INS_OD_MOUTH / 2, INS_OD_DEEP / 2, INS_L, 0, 0, 0).cut(W0().circle(2.4).extrude(INS_L))
+def insert_pla():
+    """M5 heat-set insert after pressing in: flush with the bottom face"""
+    return cone(INS_OD_MOUTH / 2, INS_OD_DEEP / 2, INS_L, 0, 0, 0).cut(W0().circle(2.5).extrude(INS_L))
 
 
-def nut_1032():
-    return hexprism(NUT1032_AF, NUT1032_T, 0, 0, PLA_NUT_FLOOR, 30).cut(W0().circle(2.0).extrude(10))
+def nut_pla():
+    """M5 nut in the PLA base pocket"""
+    return hexprism(NUT_PLA_AF, NUT_PLA_T, 0, 0, PLA_NUT_FLOOR, 30).cut(W0().circle(2.5).extrude(10))
+
+
+nut_1032, insert_1032 = nut_pla, insert_pla       # old names
 
 
 def spacer(at=None):
@@ -236,6 +279,9 @@ def holder():
     # pocket over the sensor (underside)
     x0, x1, y0, y1 = POCKET
     h = h.cut(boxp(x0, x1, y0, y1, PLATE_Z - 0.01, PLATE_Z + POCKET_D))
+    if HEADER_CH:                        # deeper channel over the sensor's pin strip
+        cx0, cx1, cy0, cy1 = HEADER_CH
+        h = h.cut(boxp(cx0, cx1, cy0, cy1, PLATE_Z - 0.01, PLATE_Z + HEADER_CH_D))
     # through-bolt holes + flush M3 nut recesses on top
     for (x, y) in SP_PTS:
         h = h.cut(W0(PLATE_Z).center(x, y).circle(M3_CLR / 2).extrude(PLATE_T))
@@ -329,6 +375,14 @@ def sensor():
     s = boxp(bx - GY_L / 2, bx + GY_L / 2, by - GY_W / 2, by + GY_W / 2, z0, z0 + GY_T)
     for (x, y) in GY_HOLES:
         s = s.cut(W0(z0).center(x, y).circle(1.5).extrude(GY_T))
+    if SENSOR_KIND == "wcmcu":
+        zt = z0 + GY_T
+        s = s.union(boxp(-1.5, 1.5, -1.5, 1.5, zt, zt + 1.0))                     # LIS3DSH chip, 3 x 3 x 1
+        px = WC_PINS[0][0]
+        s = s.union(boxp(px - 1.27, px + 1.27, WC_PINS[0][1] - 1.27, WC_PINS[-1][1] + 1.27, zt, zt + 2.5))   # black strip
+        for (x, y) in WC_PINS:                                                    # pin stubs, cut 1 mm above
+            s = s.union(boxp(x - 0.32, x + 0.32, y - 0.32, y + 0.32, zt + 2.5, zt + WC_HEADER_H))
+        return s
     s = s.union(boxp(-2.5, 2.5, -2.5, 2.5, z0 + GY_T, z0 + GY_T + 1.0))                       # ADXL345 chip
     s = s.union(boxp(bx - 8.0, bx - 2.6, by - 5.5, by + 2.0, z0 + GY_T, z0 + GY_T + GY_PARTS_H))  # LDO / caps
     return s

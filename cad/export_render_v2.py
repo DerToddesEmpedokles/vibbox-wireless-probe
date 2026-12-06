@@ -57,10 +57,10 @@ def export_parts():
             a.add(set_screw(), name="set_screw_10-32", color=cq.Color(*COL["dark"]))
         else:
             a.add(base_pla(), name="base_pla", color=cq.Color(*COL["pla_base"]))
-            a.add(nut_1032(), name="nut_10-32", color=cq.Color(*COL["screw"]))
+            a.add(nut_pla(), name="nut_M5", color=cq.Color(*COL["screw"]))
         for i, p in enumerate(SP_PTS):
             a.add(spacer(p), name=f"spacer_{i}", color=cq.Color(*COL["spacer"]))
-        for nm, w, c in (("holder", holder(), "holder"), ("cap", cap(), "cap"), ("GY-291", sensor(), "sensor"),
+        for nm, w, c in (("holder", holder(), "holder"), ("cap", cap(), "cap"), ("sensor", sensor(), "sensor"),
                          ("LiPo_602030", lipo(), "lipo"), ("XIAO_C6", xiao(), "xiao"), ("switch", switch(), "switch")):
             a.add(w, name=nm, color=cq.Color(*COL[c]))
         for i, w in enumerate(m3_screws() + m3_nuts() + m25_screws() + m25_nuts() + m2_screws()):
@@ -129,7 +129,7 @@ def render(items, fname, azim=-35, elev=22, size=(1100, 900), parallel=True, anc
 
 def parts(kind="alu", cap_op=None):
     p = [(base_aluminium() if kind == "alu" else base_pla(), COL["alu"] if kind == "alu" else COL["pla_base"], 1),
-         (set_screw() if kind == "alu" else nut_1032(), COL["dark"], 1)]
+         (set_screw() if kind == "alu" else nut_pla(), COL["dark"], 1)]
     p += [(spacer(q), COL["spacer"], 1) for q in SP_PTS]
     p += [(holder(), COL["holder"], 1), (sensor(), COL["sensor"], 1), (lipo(), COL["lipo"], 1),
           (xiao(), COL["xiao"], 1)]

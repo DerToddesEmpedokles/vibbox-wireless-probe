@@ -24,7 +24,7 @@ The model uses datasheet or typical values for these. Every one has spare room b
 
 | What | Value in the model |
 |---|---|
-| GY-291 holes | ±7.5 / +5.5 mm from the board centre, chip 1.2 mm toward the holes |
+| WCMCU sensor board | from photos (±0.5): holes 22.5 apart, pin row 8.0 from the hole line, chip 1.8 toward the pins and 0.25 toward VCC from the hole middle |
 | LiPo 602030 | 20 × 30 × 6, wires leave near one corner of the short end |
 | USB-C plug rubber | at most 12 × 6.5 mm |
 | Rocker KCD11 | hole 13.5 × 8.5 (shop); frame 15 × 10.4, about 19 long, 4.2 outside the wall (from photos, ±1 mm) |

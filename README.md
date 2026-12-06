@@ -18,7 +18,7 @@ This repo holds the **probe hardware** (CAD, drawings, printer files, the waterj
 |---|---|
 | Size | **45 × 36 × 33.1 mm** (26.1 with the small slide switch) |
 | Weight (estimate) | ≈ 67 g with the aluminium base · ≈ 49 g with the PLA bench base |
-| Sensor | ADXL345 (GY-291 board), 3 axes, 3200 samples/s, ±16 g, chip right over the stud |
+| Sensor | WCMCU-LIS3DH board with a LIS3DSH chip (now): 3 axes, 1600 samples/s, ±8 g, 16-bit, chip right over the stud. The GY-291 ADXL345 (3200 samples/s) is still an option: `VIBBOX_SENSOR=gy291` |
 | Controller and radio | Seeed XIAO ESP32-C6, ESP-NOW (channel 1) |
 | Battery | LiPo 602030, 300 mAh, charged over USB-C, on/off mini rocker switch (KCD11) in the cap |
 | Mounting | 10-32 UNF stud (PCB 699B02 shaker, stud 081A08) or a magnet base with a 10-32 stud |
@@ -28,7 +28,7 @@ This repo holds the **probe hardware** (CAD, drawings, printer files, the waterj
 
 | You want to… | Use |
 |---|---|
-| **3D print** the parts | [`print/`](print): `v2_holder.stl`, a cap (`v2_cap_rocker_upright.stl` or `v2_cap_rocker_sideways.stl`), `v2_spacer_x4.stl` (print 4), and a bench base (`v2_base_PLA_45x36x8.stl` with a nut, or `v2_base_PLA_insert_45x36x8.stl` with a heat-set insert) |
+| **3D print** the parts | [`print/`](print): `v2_holder.stl`, a cap (`v2_cap_rocker_upright.stl` or `v2_cap_rocker_sideways.stl`), `v2_spacer_x4.stl` (print 4), and a bench base (`v2_base_PLA_45x36x8.stl` with an M5 nut, or `v2_base_PLA_insert_45x36x8.stl` with an M5 × 6 × 7 heat-set insert) |
 | **Waterjet** the aluminium base | [`aluminium_base/v2_base_aluminium_waterjet_outline_only.dxf`](aluminium_base) (mm, from 8 mm plate). Then drill using sheet 2 and the 1:1 template on sheet 7 |
 | **Print the drawings** | [`drawings/probe_v2_drawings_8_sheets.pdf`](drawings/probe_v2_drawings_8_sheets.pdf) (A4, print at 100 %) |
 | Open it in **SolidWorks** | the `.step` files next to each STL/DXF, or the full assemblies in [`cad/check/`](cad/check) |

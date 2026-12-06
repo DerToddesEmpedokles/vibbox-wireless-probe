@@ -14,11 +14,11 @@
 | 13 | 1 | 10-32 UNF set screw 1/8" | stud stop (aluminium base) | ❌ goes into the tapped hole |
 | – | 1 | 10-32 UNF hex nut 3/8" | stud thread (PLA base only) | glued into the base |
 
-Electronics: XIAO ESP32-C6, GY-291 ADXL345, LiPo 602030 (300 mAh, with protection board), mini rocker switch KCD11 (2 tabs). Also: Kapton tape, hard 5-min epoxy, 1.1 mm double-sided foam tape, 28–30 AWG silicone wire. Full list: [BOM.csv](../BOM.csv).
+Electronics: XIAO ESP32-C6, WCMCU-LIS3DH sensor board (LIS3DSH chip; a GY-291 ADXL345 also works), LiPo 602030 (300 mAh, with protection board), mini rocker switch KCD11 (2 tabs). Also: Kapton tape, hard 5-min epoxy, 1.1 mm double-sided foam tape, 28–30 AWG silicone wire. Full list: [BOM.csv](../BOM.csv).
 
 ## Wiring
 
-| GY-291 pad | XIAO ESP32-C6 |
+| Sensor pin | XIAO ESP32-C6 |
 |---|---|
 | VCC | 3V3 |
 | GND | GND |
@@ -40,8 +40,8 @@ Electronics: XIAO ESP32-C6, GY-291 ADXL345, LiPo 602030 (300 mAh, with protectio
 <p align="center"><img src="images/render_v2_open.png" width="60%" alt="Inside, cap off"></p>
 
 1. Make the base ([aluminium or PLA](02-make-the-parts.md)).
-2. **GY-291:** remove the header pins (desolder, or cut them flush and file). Solder the 6 wires flat on the pads.
-3. Kapton tape on the base top (poke the S1/S2 holes through). Thin hard epoxy. Board on top: pads toward −y, holes over S1/S2, so **the chip sits over the centre hole**. 2 × M2 × 12 from below, nuts on top, snug. Let it cure for 24 h.
+2. **Sensor (WCMCU board):** no heat on the pins. Leave the black pin strip on; cut the long pins about 1 mm above it with flush cutters, and snip the pins on the back flush with the board. Solder the 6 wires to the pin stubs (VCC, GND, SCL, SDA, SDO, CS). The holder has a deeper channel over the strip.
+3. Kapton tape on the base top (poke the S1/S2 holes through). Thin hard epoxy (it also fills over the cut pins on the back). Board on top: pins toward +x, **VCC end toward −y** (next to the wire hole), holes over S1/S2, so **the chip sits over the centre hole**. 2 × M2 × 12 from below, nuts on top, snug. Let it cure for 24 h.
 4. **Rocker:** solder a 6 cm wire on each tab, heat-shrink. Push the wires, then the switch, through the cap hole from outside until it clicks (**I** at the top).
 5. Sensor wires up through the wire hole. Then the 4 spacers and the holder on top. **Nut first:** drop an M3 nut into each hex recess on top of the holder (a strip of tape over them stops them falling out). Then **4 × M3 × 16 from below** and turn the **bolt**: the nut can't turn in its hex, so it pulls itself down. The bolt ends flush with the top on purpose (the battery and the XIAO sit over the nuts), so a nut can't be started on it afterwards. Nut won't go in? Press it in with a warm soldering iron tip for 2 s.
 

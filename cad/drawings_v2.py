@@ -14,7 +14,7 @@ import export_render_v2 as E
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # .../vibbox_v2_aluminium
 OUT = os.path.join(ROOT, "drawings")
 CHK = os.path.join(ROOT, "docs", "images")
-DATE = "2026-12-02"
+DATE = "2026-12-06"
 NS = 8
 RED = "#c00000"
 plt.rcParams["font.family"] = "DejaVu Sans"
@@ -59,10 +59,10 @@ def base_top(ax, ox, oy, s, kind, labels=True):
                 ax.add_patch(Circle((X, Y), s * UNF_DRILL / 2, fill=False, lw=0.7))
                 ax.add_patch(Circle((X, Y), s * 4.83 / 2, fill=False, lw=0.4, ls=(0, (2, 1))))
             else:
-                hexd = NUT1032_POCKET_AF / math.cos(math.radians(30))
+                hexd = NUT_PLA_POCKET_AF / math.cos(math.radians(30))
                 ax.add_patch(Polygon([(X + s * hexd / 2 * math.cos(math.radians(30 + 60 * i)),
                                        Y + s * hexd / 2 * math.sin(math.radians(30 + 60 * i))) for i in range(6)], fill=False, lw=0.7))
-                ax.add_patch(Circle((X, Y), s * PLA_CLEAR_1032 / 2, fill=False, lw=0.5, ls="--"))
+                ax.add_patch(Circle((X, Y), s * PLA_CLEAR / 2, fill=False, lw=0.5, ls="--"))
         else:
             d, dc = (M3_CLR, M3_CSK) if nm.startswith("L") else (M25_CLR, M25_CSK)
             ax.add_patch(Circle((X, Y), s * d / 2, fill=False, lw=0.7))
@@ -94,7 +94,7 @@ def s1(pdf):
         ax.text(ox + s * L / 2 + 23, oy + s * z, lab, fontsize=5.8, va="center")
     lx = 14
     leader(ax, (ox - s * 15, oy + s * 4), (lx, oy + s * 2), "aluminium base 8")
-    leader(ax, (ox - s * 6, oy + s * (BT + 0.9)), (lx, oy + s * 9.5), "GY-291, epoxy + 2 x M2")
+    leader(ax, (ox - s * 6, oy + s * (BT + 0.9)), (lx, oy + s * 9.5), f"{SENSOR_SHORT}, epoxy + 2 x M2")
     leader(ax, (ox - s * 15, oy + s * (PLATE_Z + 1.5)), (lx, oy + s * 14.5), "holder plate 4")
     leader(ax, (ox - s * 10, oy + s * (PLATE_TOP + 3)), (lx, oy + s * 20), "LiPo 602030")
     leader(ax, (ox - s * 20.8, oy + s * 22), (lx, oy + s * 25.5), "cap (PETG), carries the switch" if ROCKER else "cap (PETG), carries nothing")
@@ -120,10 +120,10 @@ def s1(pdf):
     ax.text(X, y - 2, "Hardware", fontsize=8, weight="bold", va="top")
     rows = [["Qty", "What", "Where"],
             ["4", "M3 x 16 countersunk + 4 M3 nuts", "base > spacer > holder"],
-            ["2", "M2 x 12 countersunk + 2 nuts", "base > GY-291"],
+            ["2", "M2 x 12 countersunk + 2 nuts", f"base > {SENSOR_SHORT}"],
             ["3", "M2 x 6 pan head", "cap > holder (side)"],
             ["1", "10-32 set screw 1/8\"", "alu base, centre"],
-            ["1", "10-32 hex nut 3/8\"", "PLA base, centre"],
+            ["1", "M5 nut (or M5 x 6 x 7 insert)", "PLA base, centre"],
             ["1", "mini rocker KCD11 (2 tabs)", "cap, +x wall"] if ROCKER else
             ["1", "slide switch SS12D00G4", "on the base, +x"],
             ["-", "Kapton, epoxy, foam tape 1.1, wire", ""]]
@@ -186,10 +186,10 @@ def s3(pdf):
     s, ox, oy = 2.0, 70, 125
     base_top(ax, ox, oy, s, "pla")
     dim_h(ax, ox - s * L / 2, ox + s * L / 2, oy + s * W / 2 + 8, 1, f"{L:g}", ext_from=(oy, oy))
-    ax.text(ox, oy - s * W / 2 - 6, "Same holes as the aluminium base. Centre: 10-32 nut pocket from the top.", fontsize=6.3, ha="center")
+    ax.text(ox, oy - s * W / 2 - 6, "Same holes as the aluminium base. Centre: M5 nut pocket from the top.", fontsize=6.3, ha="center")
     sx, sy = 70, 40
     D.draw_faces(ax, D.section(base_pla(), "xz", 0.0), sx, sy, s, fc="#cfe0ff", hatch="\\\\\\\\")
-    D.draw_faces(ax, D.section(nut_1032(), "xz", 0.0), sx, sy, s, fc="#888")
+    D.draw_faces(ax, D.section(nut_pla(), "xz", 0.0), sx, sy, s, fc="#888")
     ax.text(sx, sy - 7, "Cut through C: nut on a 1.5 mm floor, pocket above it filled with epoxy", fontsize=6.2, ha="center")
     X = 150
     ax.text(X, 196, "Print", fontsize=7.5, weight="bold", va="top")
@@ -197,7 +197,7 @@ def s3(pdf):
                     "Holes print at size: S1 S2 2.4, L1-L4 3.4, countersinks below.", size=6)
     ax.text(X, 176, "Nut", fontsize=7.5, weight="bold", va="top")
     txt(ax, X, 170,
-        "Do this FIRST, before the sensor goes on. 10-32 UNF nut, not M5.\n"
+        "Do this FIRST, before the sensor goes on. M5 nut (your choice: a 10-32 stud sits loose in M5).\n"
         "1.  Drop the nut into the hex pocket, flat on the floor (the hex stops it turning).\n"
         "2.  Kapton tape over the nut (keeps glue out of the thread).\n"
         "3.  Fill the pocket with 5-min epoxy, flush. Scrape flat (locks the nut).\n"
@@ -217,7 +217,7 @@ def s4(pdf):
     h = holder()
     for z in (PLATE_Z + 0.5, PLATE_Z + 3.0, PLATE_TOP + 0.6):
         D.draw_faces(ax, D.section(h, "xy", z), ox, oy, s, fc="none", lw=0.6)
-    D.draw_faces(ax, D.section(h, "xy", PLATE_Z + 3.0), ox, oy, s, fc="#ffe36e", lw=0.6, alpha=0.5, z=1)
+    D.draw_faces(ax, D.section(h, "xy", PLATE_Z + 3.6), ox, oy, s, fc="#ffe36e", lw=0.6, alpha=0.5, z=1)   # above the channel: only real openings show
     x0, x1, y0, y1 = BAT
     ax.add_patch(Rectangle((ox + s * x0, oy + s * y0), s * (x1 - x0), s * (y1 - y0), fill=False, ls="--", lw=0.5, ec="#b0502a"))
     ax.text(ox + s * (x0 + x1) / 2, oy + s * 9, "battery here", fontsize=6, ha="center", color="#b0502a")
@@ -249,7 +249,8 @@ def s4(pdf):
     ax.text(X, 128, "Print the holder", fontsize=7.5, weight="bold", va="top")
     txt(ax, X, 122,
         "Plate face down, as the STL lies. 0.2 mm layers, 4 walls, 40 %.\n"
-        f"The pocket ceiling is a {POCKET[3] - POCKET[2]:.1f} mm bridge: fine without supports.\n"
+        f"The pocket ceiling bridges {min(POCKET[1] - POCKET[0], POCKET[3] - POCKET[2]):.1f} mm across: fine without supports.\n"
+        + (f"Over the sensor's pin strip the pocket is {HEADER_CH_D:g} deep ({PLATE_T - HEADER_CH_D:.1f} mm of plate left).\n" if HEADER_CH else "") +
         "PETG instead of PLA for motors above about 50 \u00b0C.", size=6)
     ax.text(X, 100, "How it is held", fontsize=7.5, weight="bold", va="top")
     txt(ax, X, 94,
@@ -342,8 +343,9 @@ def s5(pdf):
 def s6(pdf):
     fig, ax = sheet(6, "Wiring and build order", "no scale")
     X = 14
-    ax.text(X, 196, "Wiring (GY-291 header removed, wires soldered flat on the pads)", fontsize=8, weight="bold", va="top")
-    rows = [["GY-291 pad", "XIAO ESP32-C6", "route"], ["VCC", "3V3", "up through the wire hole"], ["GND", "GND", "same"],
+    ax.text(X, 196, "Wiring (sensor: " + ("pin strip kept, pins cut short" if SENSOR_KIND == "wcmcu" else "GY-291 header removed")
+            + ")", fontsize=8, weight="bold", va="top")
+    rows = [["Sensor pin", "XIAO ESP32-C6", "route"], ["VCC", "3V3", "up through the wire hole"], ["GND", "GND", "same"],
             ["CS", "D3 (GPIO21)", "same"], ["SCL", "D8 (GPIO19, SCK)", "same"], ["SDA", "D10 (GPIO18, MOSI)", "same"],
             ["SDO", "D9 (GPIO20, MISO)", "same"]]
     y = table(ax, X, 188, rows, [26, 36, 44], size=6.2)
@@ -364,9 +366,14 @@ def s6(pdf):
     ax.text(X2, 196, "Build order", fontsize=8, weight="bold", va="top")
     txt(ax, X2, 188,
         "1.  Make the base (sheet 2 aluminium or sheet 3 PLA).\n"
-        "2.  GY-291: remove the header, file the pads flat. Solder 6 wires flat on the pads.\n"
-        "3.  Kapton tape on the base top (poke the S1, S2 holes through). Thin hard epoxy.\n"
-        "     Board on top: pads toward -y, holes over S1 S2, so the chip sits over C.\n"
+        + ("2.  Sensor: cut the long pins 1 mm above the black strip (cutters, no heat).\n"
+           "     Snip the pins on the back flush. Solder 6 wires to the pin stubs (VCC..CS).\n"
+           "3.  Kapton tape on the base top (poke the S1, S2 holes through). Thin hard epoxy.\n"
+           "     Board on top: pins toward +x, VCC toward -y, holes over S1 S2: chip over C.\n"
+           if SENSOR_KIND == "wcmcu" else
+           "2.  GY-291: remove the header, file the pads flat. Solder 6 wires flat on the pads.\n"
+           "3.  Kapton tape on the base top (poke the S1, S2 holes through). Thin hard epoxy.\n"
+           "     Board on top: pads toward -y, holes over S1 S2, so the chip sits over C.\n") +
         "     2 x M2 x 12 countersunk from below, nuts on top, snug. Cure 24 h.\n"
         + ("4.  Rocker: a 6 cm wire on each tab, heat-shrink. Push the wires, then the switch,\n"
          "     through the cap hole from outside until it clicks ('I' at the top).\n"
@@ -394,8 +401,11 @@ def s6(pdf):
     ax.add_patch(FancyBboxPatch((X2, 40), 132, 40, boxstyle="round,pad=0.5", fc="#fff4e5", ec="#d08000", lw=0.6))
     txt(ax, X2 + 2, 78.5,
         "Measure before printing (values from datasheets or the repo):\n"
-        "-  GY-291 holes: \u00b17.5 / +5.5 mm from the board centre, chip 1.2 mm\n"
-        "   toward the holes (measured in the repo). Check yours.\n"
+        + ("-  WCMCU board (from photos): holes 22.5 apart, pins 8.0 from the hole\n"
+           "   line, chip 1.8 / 0.25 from the hole middle. Check yours.\n"
+           if SENSOR_KIND == "wcmcu" else
+           "-  GY-291 holes: \u00b17.5 / +5.5 mm from the board centre, chip 1.2 mm\n"
+           "   toward the holes (measured in the repo). Check yours.\n") +
         "-  LiPo 602030: wires leave near one corner of the short end.\n"
         "-  USB-C plug rubber at most 12 x 6.5 mm.\n"
         + ("-  KCD11 rocker: hole 13.5 x 8.5, about 19 long (from photos): measure yours.\n"
@@ -415,7 +425,7 @@ def s7(pdf):
     ax.add_patch(Rectangle((ox + bx - GY_L / 2, oy + by - GY_W / 2), GY_L, GY_W, fill=False, lw=0.5, ec="#2a6f9a", ls="--"))
     if SWITCH_KIND == "slide":
         ax.add_patch(Rectangle((ox + SW_X_OUT - SW_BODY[0], oy - SW_BODY[1] / 2), SW_BODY[0], SW_BODY[1], fill=False, lw=0.5, ls="--"))
-    ax.text(ox, oy - W / 2 - 6, "Blue dashed: GY-291 (pads at the bottom edge)." +
+    ax.text(ox, oy - W / 2 - 6, ("Blue dashed: sensor board (pins at the right edge)." if SENSOR_KIND == "wcmcu" else "Blue dashed: GY-291 (pads at the bottom edge).") +
             ("" if ROCKER else " Black dashed: switch."), fontsize=6.3, ha="center")
     ax.plot([30, 80], [40, 40], lw=1, color="k")
     for xx in (30, 80):
@@ -504,7 +514,7 @@ def s8(pdf):
             ["2", "Spacer \u00d87 x 4", "4", "PLA 100 %", "4"],
             ["3", "Holder plate", "1", "PLA / PETG", "4"],
             ["4", "Cap", "1", "PETG / ASA", "5"],
-            ["5", "GY-291 ADXL345, header removed", "1", "bought", "6"],
+            ["5", "WCMCU-LIS3DH board (LIS3DSH)" if SENSOR_KIND == "wcmcu" else "GY-291 ADXL345, header removed", "1", "bought", "6"],
             ["6", "LiPo 602030, 300 mAh", "1", "bought", "6"],
             ["7", "XIAO ESP32-C6", "1", "bought", "6"],
             ["8", "Mini rocker KCD11, 2 tabs", "1", "bought", "5, 6"] if ROCKER else
@@ -513,7 +523,7 @@ def s8(pdf):
             ["10", "M2 x 12 countersunk + nut", "2", "steel", "2"],
             ["11", "M3 nut", "4", "DIN 934", "4"],
             ["12", "M2 x 6 pan head", "3", "steel", "5"],
-            ["13", "10-32 set screw 1/8\" (or 10-32 nut)", "1", "steel", "2, 3"]]
+            ["13", "10-32 set screw 1/8\" (PLA: M5 nut or insert)", "1", "steel", "2, 3"]]
     y = table(ax, X, 190, rows, [9, 52, 7, 22, 12], size=5.8, dy=4.1)
     img2, _ = E.render(E.parts("alu", 1.0), None, azim=-35, elev=24, size=(800, 700))
     nz = np.where(img2[:, :, :3].min(axis=2) < 250)

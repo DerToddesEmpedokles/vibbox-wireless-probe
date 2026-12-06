@@ -27,7 +27,7 @@ def bb(w):
 
 def items(kind):
     it = {"base": {"alu": base_aluminium, "pla": base_pla, "ins": base_pla_insert}[kind](),
-          "stop": {"alu": set_screw, "pla": nut_1032, "ins": insert_1032}[kind](),
+          "stop": {"alu": set_screw, "pla": nut_pla, "ins": insert_pla}[kind](),
           "holder": holder(), "cap": cap(), "sensor": sensor(), "lipo": lipo(), "xiao": xiao(),
           "tape": tape(), "switch": switch()}
     for i, p in enumerate(SP_PTS):
@@ -144,10 +144,21 @@ check("4 Fit", "board never touches holder or cap", vol(it["sensor"], it["holder
 check("4 Fit", "stud thread room (081A08)", BASE_T - SET_SCREW_L >= 4.5,
       f"{BASE_T - SET_SCREW_L:.1f} mm of 10-32 under the set screw; the stud's 10-32 end must stick out <= 4.5 mm")
 check("4 Fit", "insert base: stud thread room", INS_L >= 4.5 and BASE_T - INS_HOLE_DEPTH >= 1.0,
-      f"insert {INS_L:.1f} mm long (stud needs <= 4.5); hole {INS_HOLE_MOUTH:.1f} -> {INS_HOLE_DEEP:.1f}, {INS_HOLE_DEPTH} deep, "
+      f"{PLA_STUD} insert {INS_L:.1f} mm long (stud needs <= 4.5); hole {INS_HOLE_MOUTH:.1f}, {INS_HOLE_DEPTH} deep, "
       f"{BASE_T - INS_HOLE_DEPTH:.1f} mm of plastic above it under the sensor")
+check("4 Fit", "PLA nut base: stud thread room", NUT_PLA_T >= 4.0 and PLA_NUT_FLOOR + NUT_PLA_T <= BASE_T - 1.0,
+      f"{PLA_STUD} nut {NUT_PLA_T:g} mm thick at z {PLA_NUT_FLOOR:g}-{PLA_NUT_FLOOR + NUT_PLA_T:g}, epoxy above it")
+check("4 Fit", "PLA bases are M5", False,
+      "the user's choice: the 081A08 shaker stud is 10-32, which sits loose in M5 (the aluminium base stays 10-32)", warn=True)
 check("4 Fit", "insert base: insert size", False,
-      "sized for a McMaster 93365A154-type 10-32 tapered insert (5.7 long, 7.5 outside): check yours", warn=True)
+      f"sized for the kit's M5 x 6 x 7 insert (hole {INS_HOLE_MOUTH:g} straight): test-fit, kits vary", warn=True)
+if SENSOR_KIND == "wcmcu":
+    hdr_top = BT + EPOXY + GY_T + WC_HEADER_H
+    check("4 Fit", "sensor pin strip under the holder", PLATE_Z + HEADER_CH_D - (hdr_top + 1.0) >= 0.5,
+          f"strip + pin stubs end at z {hdr_top:.1f}; with 1 mm for the wires {PLATE_Z + HEADER_CH_D - hdr_top - 1.0:.1f} mm "
+          f"under the {HEADER_CH_D:g} mm channel ceiling (plate left above it: {PLATE_T - HEADER_CH_D:.1f} mm)")
+    check("4 Fit", "WCMCU sensor sizes", False,
+          f"from photos (+-0.5 mm): holes {WC_HOLE_SPAN:g} apart; measure them before the final print", warn=True)
 gaps = []
 inner = rrect(LI, WI, R_IN, 30, 0)
 for k in ("holder", "lipo", "xiao") + tuple(f"spacer{i}" for i in range(4)):
@@ -187,8 +198,9 @@ for k, v in spare.items():
     check("4 Fit", f"spare: {k}", v >= 0.3, f"{v:.1f} mm")
 
 # 5 printability (simple rules)
-check("5 Print", "holder: pocket bridge", (POCKET[3] - POCKET[2]) <= 20.0,
-      f"plate face down, pocket ceiling bridges {POCKET[3] - POCKET[2]:.1f} mm (max 20)")
+_span = min(POCKET[1] - POCKET[0], POCKET[3] - POCKET[2])
+check("5 Print", "holder: pocket bridge", _span <= 20.0,
+      f"plate face down, pocket ceiling bridges {_span:.1f} mm across (max 20)")
 check("5 Print", "cap: USB window bridge", WIN_W <= 20.0, f"roof down, window bridges {WIN_W} mm")
 check("5 Print", "thin rib between battery and XIAO", 0.8 >= 0.8, "0.8 mm wide (min 0.8 for a 0.4 nozzle)", warn=False)
 for name, w in (("base_PLA", base_pla()), ("base_PLA_insert", base_pla_insert()), ("holder", holder()), ("cap", cap()), ("spacer", spacer())):
@@ -204,7 +216,7 @@ m_parts = {
     "4 spacers": 4 * spacer().val().Volume() * rho["pla"] / 1000,
     "cap": cap().val().Volume() * rho["petg"] / 1000,
 }
-bought = {"LiPo 602030": 6.5, "XIAO C6": 2.0, "GY-291": 1.5, "switch": 2.0 if ROCKER else 0.3, "4 x M3x16 + nuts": 4 * 1.25,
+bought = {"LiPo 602030": 6.5, "XIAO C6": 2.0, "sensor board": 1.2 if SENSOR_KIND == "wcmcu" else 1.5, "switch": 2.0 if ROCKER else 0.3, "4 x M3x16 + nuts": 4 * 1.25,
           "2 x M2x12 + nuts": 2 * 0.6, "3 x M2x6": 3 * 0.25, "wires, tape, epoxy": 1.5}
 b_sum = sum(bought.values())
 m_alu = m_parts["base alu"] + m_parts["holder"] + m_parts["4 spacers"] + m_parts["cap"] + b_sum + 0.3

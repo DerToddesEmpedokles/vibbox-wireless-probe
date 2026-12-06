@@ -24,7 +24,7 @@ The first version was round (Ø42). The battery and the XIAO are rectangles, so 
 
 The stud goes into an **8 mm aluminium base**, not into printed plastic. Plastic is soft and slowly squashes ("creep"), which lowers the mounting resonance and loosens the joint over time. The base is cut by waterjet and needs only a drill press and one 10-32 tap. The hole is tapped **all the way through**, so any tap works (no bottoming tap). A set screw on top is the stud stop and gives the sensor a flat floor.
 
-A **PLA base** with the same holes exists for bench tests (wiring, radio, fit). It uses a 10-32 nut glued into a pocket. Don't calibrate on it.
+A **PLA base** with the same holes exists for bench tests (wiring, radio, fit). It uses an M5 nut glued into a pocket, or an M5 × 6 × 7 heat-set insert (the user's choice; the aluminium base stays 10-32). Don't calibrate on it.
 
 ## One bolted block, a cap that carries nothing
 
