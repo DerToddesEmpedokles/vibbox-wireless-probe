@@ -54,7 +54,7 @@ def export_parts():
         a = cq.Assembly(name=f"probe_v2_{kind}")
         if kind == "aluminium":
             a.add(base_aluminium(), name="base_alu", color=cq.Color(*COL["alu"]))
-            a.add(set_screw(), name="set_screw_10-32", color=cq.Color(*COL["dark"]))
+            a.add(set_screw(), name="grub_screw_M5", color=cq.Color(*COL["dark"]))
         else:
             a.add(base_pla(), name="base_pla", color=cq.Color(*COL["pla_base"]))
             a.add(nut_pla(), name="nut_M5", color=cq.Color(*COL["screw"]))

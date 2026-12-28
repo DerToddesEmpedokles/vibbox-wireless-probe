@@ -18,7 +18,7 @@ The probe has 3 directions of its own and the machine has 3 that matter. The sof
 ![Stud or magnet](images/diagram_mounting.svg)
 
 - **Stud:** the stiffest mount. The probe stops at a random angle when tightened.
-- **Magnet:** buy a magnet base with a **10-32 stud** and screw it into the same centre hole (its stud must stick out 4.5 mm or less). Use a flat magnet on flat surfaces and a two-pole curved magnet on round motor housings. A magnet lowers the mounting resonance, so tap-test it. Bonus: you can turn the probe until the arrow points along the shaft.
+- **Magnet:** buy a magnet base with an **M5 stud** and screw it into the same centre hole (its stud must stick out 4.5 mm or less). Use a flat magnet on flat surfaces and a two-pole curved magnet on round motor housings. A magnet lowers the mounting resonance, so tap-test it. Bonus: you can turn the probe until the arrow points along the shaft.
 
 ## Why the angle matters on a machine (and not on the shaker)
 

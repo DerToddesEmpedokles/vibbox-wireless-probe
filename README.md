@@ -21,8 +21,8 @@ This repo holds the **probe hardware** (CAD, drawings, printer files, the waterj
 | Sensor | WCMCU-LIS3DH board with a LIS3DSH chip (now): 3 axes, 1600 samples/s, ±8 g, 16-bit, chip right over the stud. The GY-291 ADXL345 (3200 samples/s) is still an option: `VIBBOX_SENSOR=gy291` |
 | Controller and radio | Seeed XIAO ESP32-C6, ESP-NOW (channel 1) |
 | Battery | LiPo 602030, 300 mAh, charged over USB-C, on/off mini rocker switch (KCD11) in the cap |
-| Mounting | 10-32 UNF stud (PCB 699B02 shaker, stud 081A08) or a magnet base with a 10-32 stud |
-| Screws | only M2 and M3 (plus one 10-32 set screw or nut for the stud) |
+| Mounting | M5 stud in all bases (aluminium: M5 tapped through + grub screw) or a magnet base with an M5 stud. The PCB 081A08 stud is 10-32 and sits loose in M5 |
+| Screws | only M2 and M3 (plus one M5 grub screw, nut or insert for the stud) |
 
 ## What to send where
 

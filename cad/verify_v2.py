@@ -141,15 +141,15 @@ check("4 Fit", "room for sensor wires under the plate", ceil_ - (BT + EPOXY + GY
       f"{ceil_ - (BT + EPOXY + GY_T):.1f} mm above the board top inside the pocket, {PLATE_Z - (BT + EPOXY + GY_T):.1f} mm outside it")
 check("4 Fit", "board never touches holder or cap", vol(it["sensor"], it["holder"]) < 0.01,
       f"tallest part (nut) z={top_parts:.1f}, pocket ceiling z={ceil_:.1f}")
-check("4 Fit", "stud thread room (081A08)", BASE_T - SET_SCREW_L >= 4.5,
-      f"{BASE_T - SET_SCREW_L:.1f} mm of 10-32 under the set screw; the stud's 10-32 end must stick out <= 4.5 mm")
+check("4 Fit", "aluminium base: stud thread room", BASE_T - SET_SCREW_L >= 4.5,
+      f"{BASE_T - SET_SCREW_L:.1f} mm of {ALU_STUD} under the grub screw; the stud's {ALU_STUD} end must stick out <= {BASE_T - SET_SCREW_L - 0.5:.1f} mm")
 check("4 Fit", "insert base: stud thread room", INS_L >= 4.5 and BASE_T - INS_HOLE_DEPTH >= 1.0,
       f"{PLA_STUD} insert {INS_L:.1f} mm long (stud needs <= 4.5); hole {INS_HOLE_MOUTH:.1f}, {INS_HOLE_DEPTH} deep, "
       f"{BASE_T - INS_HOLE_DEPTH:.1f} mm of plastic above it under the sensor")
 check("4 Fit", "PLA nut base: stud thread room", NUT_PLA_T >= 4.0 and PLA_NUT_FLOOR + NUT_PLA_T <= BASE_T - 1.0,
       f"{PLA_STUD} nut {NUT_PLA_T:g} mm thick at z {PLA_NUT_FLOOR:g}-{PLA_NUT_FLOOR + NUT_PLA_T:g}, epoxy above it")
-check("4 Fit", "PLA bases are M5", False,
-      "the user's choice: the 081A08 shaker stud is 10-32, which sits loose in M5 (the aluminium base stays 10-32)", warn=True)
+check("4 Fit", "all bases are M5", False,
+      "the user's choice: the 081A08 shaker stud is 10-32, which sits loose in M5; the shaker needs a stud with an M5 end", warn=True)
 check("4 Fit", "insert base: insert size", False,
       f"sized for the kit's M5 x 6 x 7 insert (hole {INS_HOLE_MOUTH:g} straight): test-fit, kits vary", warn=True)
 if SENSOR_KIND == "wcmcu":

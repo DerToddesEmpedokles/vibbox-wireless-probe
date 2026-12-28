@@ -11,8 +11,8 @@
 | 9 | 4 | M3 × 16 countersunk | base → spacer → holder | ✅ M3 nut in a flush recess on top (item 11) |
 | 10 | 2 | M2 × 12 countersunk | sensor board → base | ✅ M2 nut on top of the board |
 | 12 | 3 | M2 × 6 pan head | cap → holder edge, from the sides | ❌ cuts its own thread in the plastic |
-| 13 | 1 | 10-32 UNF set screw 1/8" | stud stop (aluminium base) | ❌ goes into the tapped hole |
-| – | 1 | 10-32 UNF hex nut 3/8" | stud thread (PLA base only) | glued into the base |
+| 13 | 1 | M5 × 3 grub screw (set screw) | stud stop (aluminium base) | ❌ goes into the tapped hole, flush |
+| 14 | 1 | M5 hex nut, or M5 × 6 × 7 insert | stud thread (PLA bases only) | glued / pressed into the base |
 
 Electronics: XIAO ESP32-C6, WCMCU-LIS3DH sensor board (LIS3DSH chip; a GY-291 ADXL345 also works), LiPo 602030 (300 mAh, with protection board), mini rocker switch KCD11 (2 tabs). Also: Kapton tape, hard 5-min epoxy, 1.1 mm double-sided foam tape, 28–30 AWG silicone wire. Full list: [BOM.csv](../BOM.csv).
 

@@ -22,9 +22,9 @@ The first version was round (Ø42). The battery and the XIAO are rectangles, so 
 
 ## Aluminium base
 
-The stud goes into an **8 mm aluminium base**, not into printed plastic. Plastic is soft and slowly squashes ("creep"), which lowers the mounting resonance and loosens the joint over time. The base is cut by waterjet and needs only a drill press and one 10-32 tap. The hole is tapped **all the way through**, so any tap works (no bottoming tap). A set screw on top is the stud stop and gives the sensor a flat floor.
+The stud goes into an **8 mm aluminium base**, not into printed plastic. Plastic is soft and slowly squashes ("creep"), which lowers the mounting resonance and loosens the joint over time. The base is cut by waterjet and needs only a drill press and one M5 tap. The hole is tapped **M5 × 0.8 all the way through**, so any tap works (no bottoming tap). An M5 × 3 grub screw on top is the stud stop and gives the sensor a flat floor.
 
-A **PLA base** with the same holes exists for bench tests (wiring, radio, fit). It uses an M5 nut glued into a pocket, or an M5 × 6 × 7 heat-set insert (the user's choice; the aluminium base stays 10-32). Don't calibrate on it.
+A **PLA base** with the same holes exists for bench tests (wiring, radio, fit). It uses an M5 nut glued into a pocket, or an M5 × 6 × 7 heat-set insert (M5 like the aluminium base). Don't calibrate on it.
 
 ## One bolted block, a cap that carries nothing
 
@@ -33,7 +33,7 @@ A **PLA base** with the same holes exists for bench tests (wiring, radio, fit). 
 - **Inside:** base + 4 spacers (Ø7 × 4) + holder plate are clamped by **4 × M3 × 16** from below into M3 nuts that sit flush in the top of the plate. That makes one stiff block.
 - The **sensor** is glued (thin hard epoxy on Kapton) and held by **2 × M2 × 12** from below, nuts on top. Header removed, so it lies flat. The **chip** (not the board) sits right over the stud.
 - The **cap** is only a cover. It is held by 3 × M2 × 6 from three different sides, so it fits only one way and the engraved X/Y always match the sensor. It never touches the sensor board.
-- **Outside:** the probe holds onto the machine by the stud, or by a magnet base screwed into the same 10-32 hole.
+- **Outside:** the probe holds onto the machine by the stud, or by a magnet base screwed into the same M5 hole.
 
 ## Stiffness and resonance
 
@@ -62,7 +62,7 @@ The real heat comes from outside: a hot motor and the sun. PLA goes soft at abou
 |---|---|---|
 | Overall size (from its STEP files) | 62 × 58 × 30.4 mm | 45 × 36 × 33.1 mm |
 | Weight | ≈ 91 g docked | ≈ 67 g |
-| Stud to sensor | M5 nut in a printed PLA core | 10-32 thread in aluminium |
+| Stud to sensor | M5 nut in a printed PLA core | M5 thread in aluminium |
 | Body | held on the core by magnets (quick dock) | bolted block |
 | Battery and storage | 1000 mAh + microSD | 300 mAh, no SD (the receiver keeps every block) |
 | Metal work | none, all printed | waterjet + drill + one tap |

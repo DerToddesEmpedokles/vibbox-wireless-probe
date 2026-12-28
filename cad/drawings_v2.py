@@ -14,13 +14,13 @@ import export_render_v2 as E
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # .../vibbox_v2_aluminium
 OUT = os.path.join(ROOT, "drawings")
 CHK = os.path.join(ROOT, "docs", "images")
-DATE = "2026-12-06"
+DATE = "2026-12-28"
 NS = 8
 RED = "#c00000"
 plt.rcParams["font.family"] = "DejaVu Sans"
 txt, table, leader, dim_h, dim_v = D.txt, D.table, D.leader, D.dim_h, D.dim_v
 
-HOLES = [("C", 0.0, 0.0, "4.0 through", "tap 10-32 UNF through", "stud + set screw"),
+HOLES = [("C", 0.0, 0.0, f"{ALU_DRILL:g} through", "tap M5 x 0.8 through", "stud + grub screw"),
          ("S1", GY_HOLES[0][0], GY_HOLES[0][1], "2.4 through", "countersink below \u00d84.2", "sensor M2 x 12"),
          ("S2", GY_HOLES[1][0], GY_HOLES[1][1], "2.4 through", "countersink below \u00d84.2", "sensor M2 x 12")]
 for nm, (x, y) in zip(("L1", "L2", "L3", "L4"), sorted(SP_PTS, key=lambda p: (-p[1], p[0]))):
@@ -56,7 +56,7 @@ def base_top(ax, ox, oy, s, kind, labels=True):
         X, Y = ox + s * x, oy + s * y
         if nm == "C":
             if kind == "al":
-                ax.add_patch(Circle((X, Y), s * UNF_DRILL / 2, fill=False, lw=0.7))
+                ax.add_patch(Circle((X, Y), s * ALU_DRILL / 2, fill=False, lw=0.7))
                 ax.add_patch(Circle((X, Y), s * 4.83 / 2, fill=False, lw=0.4, ls=(0, (2, 1))))
             else:
                 hexd = NUT_PLA_POCKET_AF / math.cos(math.radians(30))
@@ -99,7 +99,7 @@ def s1(pdf):
     leader(ax, (ox - s * 10, oy + s * (PLATE_TOP + 3)), (lx, oy + s * 20), "LiPo 602030")
     leader(ax, (ox - s * 20.8, oy + s * 22), (lx, oy + s * 25.5), "cap (PETG), carries the switch" if ROCKER else "cap (PETG), carries nothing")
     leader(ax, (ox + s * 10, oy + s * (XIAO_Z + 0.6)), (ox + s * 10, oy + s * CAP_TOP + 8), "XIAO C6 on foam tape", )
-    leader(ax, (ox, oy + s * 6.5), (lx, oy - 2), "10-32 thread + set screw")
+    leader(ax, (ox, oy + s * 6.5), (lx, oy - 2), "M5 thread + grub screw")
     # cut B-B through the USB port
     oy2 = 34
     for w, col, h in [(base_aluminium(), "#d9dbe0", "////"), (holder(), "#ffe36e", "\\\\\\\\"), (cap(), "#eeeeee", "...."),
@@ -122,7 +122,7 @@ def s1(pdf):
             ["4", "M3 x 16 countersunk + 4 M3 nuts", "base > spacer > holder"],
             ["2", "M2 x 12 countersunk + 2 nuts", f"base > {SENSOR_SHORT}"],
             ["3", "M2 x 6 pan head", "cap > holder (side)"],
-            ["1", "10-32 set screw 1/8\"", "alu base, centre"],
+            ["1", "M5 x 3 grub screw", "alu base, centre"],
             ["1", "M5 nut (or M5 x 6 x 7 insert)", "PLA base, centre"],
             ["1", "mini rocker KCD11 (2 tabs)", "cap, +x wall"] if ROCKER else
             ["1", "slide switch SS12D00G4", "on the base, +x"],
@@ -156,7 +156,7 @@ def s2(pdf):
     ax.text(sx, sy + 16, f"Cut through S1, S2 (y = {GY_HOLES[0][1]:.1f})", fontsize=6.0, ha="center")
     D.draw_faces(ax, D.section(base_aluminium(), "xz", 0.0), sx, sy - 6, s, fc="#e3e5ea", hatch="////")
     D.draw_faces(ax, D.section(set_screw(), "xz", 0.0), sx, sy - 6, s, fc="#555")
-    ax.text(sx, sy - 12, "Cut through C (y = 0): 10-32 through, set screw flush on top", fontsize=6.0, ha="center")
+    ax.text(sx, sy - 12, "Cut through C (y = 0): M5 through, grub screw flush on top", fontsize=6.0, ha="center")
     X = 150
     ax.text(X, 196, "Holes, from the centre (C0 notch at the top: x right, y up)", fontsize=7.5, weight="bold", va="top")
     rows = [["Hole", "x", "y", "Drill", "Then", "For"]] + [[h[0], f"{h[1]:.2f}", f"{h[2]:.2f}", h[3], h[4], h[5]] for h in HOLES]
@@ -165,18 +165,18 @@ def s2(pdf):
     txt(ax, X, y - 10,
         "1.  Waterjet the outline from 8 mm aluminium (DXF). Both faces flat.\n"
         "2.  Glue the sheet-7 template on top. Centre-punch C, S1, S2, L1-L4. File the R1 notch C0.\n"
-        "3.  Drill press: C 4.0 mm, S1 S2 2.4 mm, L1-L4 3.4 mm, all right through, square.\n"
-        "4.  Tap C 10-32 UNF ALL the way through (any tap: the hole is open both ends).\n"
+        "3.  Drill press: C 4.2 mm, S1 S2 2.4 mm, L1-L4 3.4 mm, all right through, square.\n"
+        "4.  Tap C M5 x 0.8 ALL the way through (any tap: the hole is open both ends).\n"
         "5.  Turn over. Countersink L1-L4 to \u00d86.5 and S1 S2 to \u00d84.2 until the heads sit flush.\n"
-        "6.  From the top: 10-32 x 1/8\" set screw, flush, drop of threadlocker (stud stop).\n"
+        "6.  From the top: M5 x 3 grub screw, flush, drop of blue threadlocker (stud stop).\n"
         "7.  Deburr. The bottom must stay flat.", size=6)
     yb = y - 58
     ax.add_patch(FancyBboxPatch((X, yb - 20), 132, 19, boxstyle="round,pad=0.5", fc="#fff4e5", ec="#d08000", lw=0.6))
     txt(ax, X + 2, yb - 1.5,
-        f"Stud 081A08 (699B02 shaker): its 10-32 end must stick out 4.5 mm or less\n"
-        f"({BASE_T - SET_SCREW_L:.1f} mm of thread under the set screw). Hand tight, max 10 in-lb.\n"
-        "Magnet: a magnet base with a 10-32 stud screws into C the same way.\n"
-        "No 10-32 tap? A machine shop does steps 3-6 in minutes.", size=6)
+        f"Shaker stud: its M5 end must stick out {BASE_T - SET_SCREW_L - 0.5:.1f} mm or less\n"
+        f"({BASE_T - SET_SCREW_L:.1f} mm of thread under the grub screw). Hand tight, max 10 in-lb.\n"
+        "The 081A08 stud is 10-32: loose in M5. Magnet: one with an M5 stud.\n"
+        "No M5 tap? A machine shop does steps 3-6 in minutes.", size=6)
     save_sheet(pdf, fig)
 
 
@@ -197,7 +197,7 @@ def s3(pdf):
                     "Holes print at size: S1 S2 2.4, L1-L4 3.4, countersinks below.", size=6)
     ax.text(X, 176, "Nut", fontsize=7.5, weight="bold", va="top")
     txt(ax, X, 170,
-        "Do this FIRST, before the sensor goes on. M5 nut (your choice: a 10-32 stud sits loose in M5).\n"
+        "Do this FIRST, before the sensor goes on. M5 nut (same M5 as the aluminium base).\n"
         "1.  Drop the nut into the hex pocket, flat on the floor (the hex stops it turning).\n"
         "2.  Kapton tape over the nut (keeps glue out of the thread).\n"
         "3.  Fill the pocket with 5-min epoxy, flush. Scrape flat (locks the nut).\n"
@@ -523,7 +523,7 @@ def s8(pdf):
             ["10", "M2 x 12 countersunk + nut", "2", "steel", "2"],
             ["11", "M3 nut", "4", "DIN 934", "4"],
             ["12", "M2 x 6 pan head", "3", "steel", "5"],
-            ["13", "10-32 set screw 1/8\" (PLA: M5 nut or insert)", "1", "steel", "2, 3"]]
+            ["13", "M5 x 3 grub screw (PLA: M5 nut or insert)", "1", "steel", "2, 3"]]
     y = table(ax, X, 190, rows, [9, 52, 7, 22, 12], size=5.8, dy=4.1)
     img2, _ = E.render(E.parts("alu", 1.0), None, azim=-35, elev=24, size=(800, 700))
     nz = np.where(img2[:, :, :3].min(axis=2) < 250)

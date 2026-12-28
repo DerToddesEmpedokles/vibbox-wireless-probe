@@ -16,9 +16,12 @@ R_IN = R_OUT - WALL        # 2
 # ---------------- base ----------------
 BASE_T = 8.0
 BT = BASE_T
-UNF_DRILL = 4.0            # 10-32 UNF tap drill, tapped through
-SET_SCREW_L = 3.2          # 10-32 x 1/8" set screw on top = stud stop
-# PLA bases (bench only): M5 stud thread, the user's choice (2026-12-06). The aluminium base stays 10-32 UNF.
+# Aluminium base: M5 x 0.8 tapped through (the user's choice, 2026-12-28; was 10-32 UNF, drill 4.0, 1/8" set screw)
+ALU_STUD = "M5"
+ALU_DRILL = 4.2            # M5 x 0.8 tap drill, tapped through
+UNF_DRILL = ALU_DRILL      # old name
+SET_SCREW_L = 3.0          # M5 x 3 grub screw (set screw) on top = stud stop, flush
+# PLA bases (bench only): M5 stud thread too (the user's choice, 2026-12-06).
 # Note: the PCB 081A08 shaker stud is 10-32; in an M5 thread it screws in but sits loose.
 PLA_STUD = "M5"
 NUT_PLA_AF, NUT_PLA_T = 8.0, 4.0        # M5 hex nut (DIN 934)
@@ -210,11 +213,12 @@ def base_aluminium():
     b = base_outline()
     b = csk_from_below(b, SP_PTS, M3_CLR, M3_CSK, BASE_T)
     b = csk_from_below(b, GY_HOLES, M25_CLR, M25_CSK, BASE_T)
-    return b.cut(W0().circle(UNF_DRILL / 2).extrude(BASE_T))
+    return b.cut(W0().circle(ALU_DRILL / 2).extrude(BASE_T))
 
 
 def set_screw():
-    return W0(BT - SET_SCREW_L).circle(UNF_DRILL / 2).extrude(SET_SCREW_L)
+    """M5 x 3 grub screw, flush with the top of the aluminium base"""
+    return W0(BT - SET_SCREW_L).circle(ALU_DRILL / 2).extrude(SET_SCREW_L)
 
 
 def base_pla():

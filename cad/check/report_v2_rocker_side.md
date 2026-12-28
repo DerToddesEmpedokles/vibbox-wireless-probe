@@ -62,10 +62,10 @@
 | chip on the stud axis | PASS | chip centre at (0.0, 0.0) |
 | room for sensor wires under the plate | PASS | 4.6 mm above the board top inside the pocket, 2.1 mm outside it |
 | board never touches holder or cap | PASS | tallest part (nut) z=13.4, pocket ceiling z=14.5 |
-| stud thread room (081A08) | PASS | 4.8 mm of 10-32 under the set screw; the stud's 10-32 end must stick out <= 4.5 mm |
+| aluminium base: stud thread room | PASS | 5.0 mm of M5 under the grub screw; the stud's M5 end must stick out <= 4.5 mm |
 | insert base: stud thread room | PASS | M5 insert 6.0 mm long (stud needs <= 4.5); hole 6.4, 6.8 deep, 1.2 mm of plastic above it under the sensor |
 | PLA nut base: stud thread room | PASS | M5 nut 4 mm thick at z 1.5-5.5, epoxy above it |
-| PLA bases are M5 | WARN | the user's choice: the 081A08 shaker stud is 10-32, which sits loose in M5 (the aluminium base stays 10-32) |
+| all bases are M5 | WARN | the user's choice: the 081A08 shaker stud is 10-32, which sits loose in M5; the shaker needs a stud with an M5 end |
 | insert base: insert size | WARN | sized for the kit's M5 x 6 x 7 insert (hole 6.4 straight): test-fit, kits vary |
 | sensor pin strip under the holder | PASS | strip + pin stubs end at z 13.4; with 1 mm for the wires 0.8 mm under the 3.2 mm channel ceiling (plate left above it: 0.8 mm) |
 | WCMCU sensor sizes | WARN | from photos (+-0.5 mm): holes 22.5 apart; measure them before the final print |
